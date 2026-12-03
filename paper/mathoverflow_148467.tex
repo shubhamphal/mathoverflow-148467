@@ -1,0 +1,1052 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leandecl}[1]{\texttt{#1}}
+
+\title[Walsh-Fourier and Laplacian Inequalities in CAT(0) Spaces]{Walsh-Fourier and Discrete-Laplacian Inequalities on the Discrete Cube in CAT(0) Spaces}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 53C23, 42C10; Secondary 51F99, 46T99, 05C12}
+\keywords{CAT(0) space, Hadamard space, Frechet barycenter, Walsh-Fourier expansion, discrete hypercube, metric Laplacian, real tree, hyperbolic space, Desarguesian spread, Heawood graph}
+
+\begin{document}
+
+\begin{abstract}
+We resolve in the negative both questions posed by Manor Mendel (MathOverflow question 148467, asked 2013-11-10 10:29:37Z, edited 2013-11-30 23:42:59Z) concerning parity half-cube barycenter Walsh-Fourier coefficients of functions $f : \{-1, 1\}^n \to X$ into a complete $\mathrm{CAT}(0)$ metric space $(X, d_X)$. Writing $A_\pm = \{x \in \{-1, 1\}^n : \prod_{i \in A} x_i = \pm 1\}$, $\|\widehat{f}(A)\|^2 = \frac{1}{4} d_X(b(f|_{A_+}), b(f|_{A_-}))^2$ for nonempty $A \subseteq \{0, \dots, n - 1\}$, $V(f) = 2^{-n} \sum_x d_X(f(x), b(f))^2$, $P(f) = \sum_{A \neq \emptyset} \|\widehat{f}(A)\|^2$, $E_{\mathrm{Four}}(f) = \sum_{A \neq \emptyset} |A|^2 \|\widehat{f}(A)\|^2$, and $E_\Delta(f) = 2^{-n} n^2 \sum_x d_X(f(x), b(\{f(x \oplus e_j)\}_{j=1}^n))^2$, we show that neither the weak Parseval equivalence $P(f) \asymp V(f)$ nor either one-sided dimension-free discrete-Laplacian comparison between $E_{\mathrm{Four}}(f)$ and $E_\Delta(f)$ holds across complete $\mathrm{CAT}(0)$ spaces. For every $n \ge 2$, the four-ray star-tree $T_4$ admits maps with $V(f) = 1$, $E_\Delta(f) = (2n - 2)^2 \ge n^2$, and $\|\widehat{f}(A)\|^2 = 0$ for all nonempty $A$; injective maps with identical set-image and empirical half-cube barycenters achieve the same collapse on $T_{2^n}$ for all $n \ge 2$ and on the fixed tripod $T_3$ for all $n \ge 6$ via a Desarguesian spread in $\mathbb{F}_8^2$, whereas the exact threshold for nonconstant spectral collapse on $T_3$ is $n = 4$ (via an $\mathbb{F}_4^2$ spread). For the Laplacian upper bound, while $P(f) \le V(f)$ and $E_{\mathrm{Four}}(f) \le \frac{1}{4} E_\Delta(f)$ hold universally in every complete $\mathrm{CAT}(0)$ space for $n \in \{1, 2\}$, the fixed tripod $T_3$ admits an $n = 3$ witness with $E_{\mathrm{Four}}(f) = \frac{7}{24} E_\Delta(f) > \frac{1}{4} E_\Delta(f)$ and a codimension-$2$ folded Rademacher walk family satisfying $E_{\mathrm{Four}}(f) > \frac{1}{4} E_\Delta(f)$ and $E_{\mathrm{Four}}(f) \ge \frac{1}{384} \sqrt{n}\, E_\Delta(f)$ for every $n \ge 3$. Complementing these counterexamples, we establish a Jordan-von Neumann characterization of inner product spaces via $P(f) \le V(f)$ at $n = 2$, sharp dimension-free constant-$1$ random-half-set Bessel inequalities via leave-one-out Frechet variance monotonicity, universal harmonic rigidity, Enflo-Laplacian Poincare and level-$1$ Bessel bounds, constant-$1$ Walsh-Bessel inequalities on spaces with Hilbertian logarithmic charts (including all real hyperbolic spaces $\mathbb{H}^m$), a dimension- and branching-independent bound $P(f) \le \frac{5}{2} V(f)$ (hence $E_{\mathrm{Four}}(f) \le \frac{5}{2} n^2 E_\Delta(f)$) on all complete $\mathbb{R}$-trees and their $\ell_2$-products, and a complete $\mathrm{CAT}(0)$ cone over the Heawood graph achieving one-sided energy $P_+(f) = \frac{9}{8} V(f) > V(f)$ for all $n \ge 3$. All definitions and twenty-three main theorems are formally verified in Lean 4 depending solely on the standard foundational axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Background and problem statement}
+
+Nonlinear harmonic analysis of mappings from the discrete hypercube $\{-1, 1\}^n$ into metric spaces plays a central role in metric geometry, starting from Enflo's cube inequality \cite{Enf70} and extending to the nonlinear spectral calculus and Hadamard-space rigidity theory of Mendel and Naor \cite{MN13,MN14} and Eskenazis, Mendel, and Naor \cite{EMN19}. In a real Hilbert space $(\mathcal{H}, \langle \cdot, \cdot \rangle)$, every function $f : \{-1, 1\}^n \to \mathcal{H}$ admits the orthogonal Walsh-Fourier expansion \cite{ODo14}
+
+\[
+f(x) = \sum_{A \subseteq [n]} \widehat{f}(A)\, W_A(x), \qquad
+  W_A(x) = \prod_{i \in A} x_i, \qquad
+  \widehat{f}(A) = 2^{-n} \sum_{x \in \{-1, 1\}^n} W_A(x)\, f(x),
+\]
+where $[n] = \{0, 1, \dots, n - 1\}$. For every nonempty subset $A \subseteq [n]$, the parity half-cubes
+
+\[
+A_+ = \{x \in \{-1, 1\}^n : W_A(x) = +1\}, \qquad
+  A_- = \{x \in \{-1, 1\}^n : W_A(x) = -1\}
+\]
+each have cardinality $2^{n - 1}$, so the vector-valued Walsh coefficient equals half the displacement between the half-cube averages,
+
+\[
+\widehat{f}(A) = \frac{1}{2}\Bigl(2^{-(n - 1)} \sum_{x \in A_+} f(x)
+  - 2^{-(n - 1)} \sum_{x \in A_-} f(x)\Bigr), \qquad
+  \|\widehat{f}(A)\|^2 = \frac{1}{4}\bigl\|b(f|_{A_+}) - b(f|_{A_-})\bigr\|^2,
+\]
+while the discrete Laplacian $(\Delta f)(x) = \sum_{j \in [n]} (f(x) - f(x \oplus e_j)) = n\bigl(f(x) - \frac{1}{n}\sum_{j \in [n]} f(x \oplus e_j)\bigr)$ (where $x \oplus e_j$ flips the $j$-th coordinate of $x$) diagonalizes in the Walsh basis via $\widehat{\Delta f}(A) = 2 |A|\, \widehat{f}(A)$. Consequently, Parseval's identity yields the two exact Hilbertian relations
+
+\begin{equation}
+\begin{aligned}
+  \sum_{\emptyset \neq A \subseteq [n]} \|\widehat{f}(A)\|^2
+    &= 2^{-n} \sum_{x \in \{-1, 1\}^n} \|f(x) - b(f)\|^2, \\
+  \sum_{\emptyset \neq A \subseteq [n]} |A|^2 \|\widehat{f}(A)\|^2
+    &= \frac{1}{4}\, 2^{-n} n^2 \sum_{x \in \{-1, 1\}^n} \bigl\|f(x) - m_f(x)\bigr\|^2,
+\end{aligned} \tag{1.1}
+\end{equation}
+where $b(f) = 2^{-n} \sum_x f(x)$ and $m_f(x) = \frac{1}{n} \sum_{j \in [n]} f(x \oplus e_j)$.
+
+Now let $(X, d_X)$ be a Hadamard space, that is, a nonempty complete globally $\mathrm{CAT}(0)$ metric space \cite{BH99,BT72,Stu03,Bac14}. Every finite family $g : I \to X$ indexed by a nonempty finite set $I$ possesses a unique empirical Frechet barycenter (center of mass) $b(g) \in X$, defined as the unique minimizer of $q \mapsto \sum_{i \in I} d_X(g(i), q)^2$. For a nonempty subset $S \subseteq \{-1, 1\}^n$ and $f : \{-1, 1\}^n \to X$, write $b(f|_S) \in X$ for the barycenter of the restricted family $(f(x))_{x \in S}$, and write $b(f)$ for the global barycenter on $\{-1, 1\}^n$. Following Manor Mendel (MathOverflow question 148467, asked 2013-11-10 10:29:37Z, edited 2013-11-30 23:42:59Z) \cite{Men13}, define for each nonempty $A \subseteq [n]$ the nonlinear squared Walsh-Fourier coefficient and associated spectral and geometric functionals
+
+\begin{equation}
+\begin{aligned}
+  \|\widehat{f}(A)\|^2 &= \frac{1}{4}\, d_X\bigl(b(f|_{A_+}), b(f|_{A_-})\bigr)^2, &
+  V(f) &= 2^{-n} \sum_{x \in \{-1, 1\}^n} d_X\bigl(f(x), b(f)\bigr)^2, \\
+  P(f) &= \sum_{\emptyset \neq A \subseteq [n]} \|\widehat{f}(A)\|^2, &
+  H(f) &= \frac{1}{2} \sum_{A \neq \emptyset}
+    \bigl(d_X(b(f|_{A_+}), b(f))^2 + d_X(b(f|_{A_-}), b(f))^2\bigr), \\
+  P_+(f) &= \sum_{\emptyset \neq A \subseteq [n]} d_X\bigl(b(f|_{A_+}), b(f)\bigr)^2, &
+  \mathrm{Dir}(f) &= 2^{-n} \sum_{x \in \{-1, 1\}^n} \sum_{j \in [n]}
+    d_X\bigl(f(x), f(x \oplus e_j)\bigr)^2, \\
+  E_{\mathrm{Four}}(f) &= \sum_{\emptyset \neq A \subseteq [n]} |A|^2 \|\widehat{f}(A)\|^2, &
+  E_\Delta(f) &= 2^{-n} n^2 \sum_{x \in \{-1, 1\}^n} d_X\bigl(f(x), m_f(x)\bigr)^2,
+\end{aligned} \tag{1.2}
+\end{equation}
+where $m_f(x) = b\bigl(j \mapsto f(x \oplus e_j)\bigr)$ is the barycenter of the $n$ hypercube neighbors of $x$ (for $n \ge 1$). Notice that in a Hilbert space $b(f) = \frac{1}{2}(b(f|_{A_+}) + b(f|_{A_-}))$, so $P(f) = H(f) = P_+(f) = V(f)$, $\mathrm{Dir}(f) = 4 \sum_{A \neq \emptyset} |A| \|\widehat{f}(A)\|^2$, and $E_{\mathrm{Four}}(f) = \frac{1}{4} E_\Delta(f)$.
+
+In \cite{Men13}, Mendel posed two questions for complete $\mathrm{CAT}(0)$ spaces $(X, d_X)$ and functions $f : \{-1, 1\}^n \to X$, with implicit constants independent of both $n$ and $X$:
+
+\begin{enumerate}
+\item \emph{Weak Parseval problem}: whether $V(f)$ and $P(f)$ satisfy a two-sided equivalence $c\, V(f) \le P(f) \le C\, V(f)$ for universal constants $0 < c \le C < \infty$.
+\item \emph{Discrete-Laplacian Parseval problem}: whether $E_{\mathrm{Four}}(f)$ and $E_\Delta(f)$ satisfy a dimension-free equivalence $c'\, E_\Delta(f) \le E_{\mathrm{Four}}(f) \le C'\, E_\Delta(f)$ (or either one-sided inequality) for universal constants $0 < c' \le C' < \infty$.
+\end{enumerate}
+\begin{remark}[Empirical vs. set-image barycenters]
+In (1.2), $b(f|_S)$ denotes the barycenter of the pushforward uniform measure $|S|^{-1} \sum_{x \in S} \delta_{f(x)}$, matching standard probability on Hadamard spaces \cite{Stu03} and the Hilbertian identity (1.1) even when $f$ is not injective. Whenever $f$ is injective, $b(f|_S)$ coincides identically with the uniform barycenter $b(f(S)) = \arg\min_{q \in X} \sum_{y \in f(S)} d_X(y, q)^2$ of the set image $f(S) \subseteq X$, and similarly the neighbor family $j \mapsto f(x \oplus e_j)$ is injective. Theorem 1.8 below shows that complete spectral collapse persists for injective maps (even into the fixed three-ray tripod $T_3$), so both interpretations give identical negative answers.
+\end{remark}
+
+\subsection{Summary of main results}
+
+We encode the discrete cube as \texttt{Cube n = Fin n -> Bool}, identifying \texttt{false} with $+1$ and \texttt{true} with $-1$, so that $W_A(x) = \prod_{i \in A} (-1)^{\mathbf{1}_{x_i = \mathrm{true}}} \in \{\pm 1\}$. Our results resolve both questions of \cite{Men13} in the negative and establish the sharp positive inequalities and dimensional thresholds governing all functionals in (1.2).
+
+\begin{theorem}[Combined negative resolution]
+Each of the following three universal dimension-free statements is false across nonempty complete $\mathrm{CAT}(0)$ spaces $X$:
+\begin{enumerate}
+\item (Weak Parseval equivalence) There exist $c, C > 0$ such that $c\, V(f) \le P(f) \le C\, V(f)$ for all $n \ge 1$, all complete $\mathrm{CAT}(0)$ spaces $X$, and all $f : \{-1, 1\}^n \to X$.
+\item (Laplacian lower bound) There exists $c > 0$ such that $c\, E_\Delta(f) \le E_{\mathrm{Four}}(f)$ for all $n \ge 1$, all complete $\mathrm{CAT}(0)$ spaces $X$, and all $f : \{-1, 1\}^n \to X$.
+\item (Laplacian upper bound) There exists $C > 0$ such that $E_{\mathrm{Four}}(f) \le C\, E_\Delta(f)$ for all $n \ge 1$, all complete $\mathrm{CAT}(0)$ spaces $X$, and all $f : \{-1, 1\}^n \to X$.
+\end{enumerate}
+In fact, (1) and (2) fail already at $n = 2$ on the four-ray star-tree $T_4$ (and on the fixed three-ray tripod $T_3$ for all $n \ge 4$, with $P(f) = E_{\mathrm{Four}}(f) = 0$ while $V(f) > 0$ and $E_\Delta(f) > 0$), and (3) fails already on the single fixed tripod $T_3$, where $\sup_f E_{\mathrm{Four}}(f) / E_\Delta(f) \ge \frac{1}{384}\sqrt{n}$ for every $n \ge 3$.
+\end{theorem}
+
+The precise positive and negative structure underlying Theorem 1.2 is captured by nine further theorems.
+
+\begin{theorem}[Hilbert baseline, Jordan-von Neumann converse, and $n \in \{1, 2\}$]
+\begin{enumerate}
+\item In every real inner product space $E$ (with affine empirical averages), $P(f) = V(f)$ and $E_{\mathrm{Four}}(f) = \frac{1}{4} E_\Delta(f)$ for all $n \ge 1$ and $f : \{-1, 1\}^n \to E$.
+\item A real normed space $(E, \|\cdot\|)$ satisfies the $n = 2$ affine Walsh-Bessel inequality $\frac{1}{4} \sum_{\emptyset \neq A \subseteq [2]} \|m_{A_+}(f) - m_{A_-}(f)\|^2 \le 2^{-2} \sum_{x \in \{-1, 1\}^2} \|f(x) - m(f)\|^2$ for all $f : \{-1, 1\}^2 \to E$ if and only if its norm satisfies the parallelogram law, hence arises from a real inner product \cite{JvN35}.
+\item In every nonempty complete $\mathrm{CAT}(0)$ space $X$: at $n = 1$, $P(f) = H(f) = P_+(f) = V(f) = \frac{1}{4} d_X(f(+1), f(-1))^2$ and $E_{\mathrm{Four}}(f) = \frac{1}{4} E_\Delta(f)$; at $n = 2$, $P(f) \le H(f) \le V(f)$, $P_+(f) \le V(f)$, and $E_{\mathrm{Four}}(f) \le \frac{1}{4} E_\Delta(f)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Leave-one-out variance monotonicity and random half-sets]
+Let $X$ be a nonempty complete $\mathrm{CAT}(0)$ space.
+\begin{enumerate}
+\item For every $m \ge 2$ and $g : [m] \to X$, averaging the empirical variances of the $m$ leave-one-out subfamilies $g^{(i)} : [m - 1] \to X$ satisfies
+\[
+\frac{1}{m} \sum_{i = 0}^{m - 1} \mathrm{Var}(g^{(i)})
+  \ge \frac{m (m - 2)}{(m - 1)^2}\, \mathrm{Var}(g).
+\]
+\item For every $n \ge 1$ and $f : \{-1, 1\}^n \to X$, with $\mathcal{H}_n = \{S \subseteq \{-1, 1\}^n : |S| = 2^{n - 1}\}$ of size $\binom{2^n}{2^{n - 1}}$, one has the constant-$1$ random-half-set Bessel inequalities
+\[
+\frac{2^n - 1}{|\mathcal{H}_n|} \sum_{S \in \mathcal{H}_n}
+    \frac{1}{4}\, d_X\bigl(b(f|_S), b(f|_{S^c})\bigr)^2
+  \le \frac{2^n - 1}{|\mathcal{H}_n|} \sum_{S \in \mathcal{H}_n}
+    d_X\bigl(b(f|_S), b(f)\bigr)^2
+  \le V(f).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Harmonic rigidity, Enflo-Laplacian Poincare, and level-$1$ Bessel]
+For every $n \ge 1$, every nonempty complete $\mathrm{CAT}(0)$ space $X$, and every $f : \{-1, 1\}^n \to X$:
+\begin{enumerate}
+\item $E_\Delta(f) = 0$ if and only if $f$ is constant.
+\item $V(f) \le \frac{1}{4} \mathrm{Dir}(f) \le E_\Delta(f)$, $\mathrm{Dir}(f) \le 4 E_\Delta(f)$, and $E_\Delta(f) \le n\, \mathrm{Dir}(f)$.
+\item $\sum_{j \in [n]} \|\widehat{f}(\{j\})\|^2 \le \frac{1}{4} \mathrm{Dir}(f) \le E_\Delta(f)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Hilbertian logarithmic charts and real hyperbolic spaces $\mathbb{H}^m$]
+Say that $(X, d_X)$ admits Hilbertian logarithmic charts (\texttt{HasHilbertLog X}) if for every $b \in X$ there exist a real inner product space $(H_b, \langle \cdot, \cdot \rangle)$ and a map $L_b : X \to H_b$ such that $\|L_b(x)\| = d_X(x, b)$ for all $x \in X$, $\|L_b(x) - L_b(y)\| \le d_X(x, y)$ for all $x, y \in X$, and for every $w \in H_b$ there is a curve $c : \mathbb{R} \to X$ with $c(0) = b$ and $\frac{d}{dt}\big|_{t = 0} d_X(x, c(t))^2 = -2 \langle L_b(x), w \rangle$ for all $x \in X$.
+\begin{enumerate}
+\item For every $n \ge 1$, every nonempty complete $\mathrm{CAT}(0)$ space $X$ with \texttt{HasHilbertLog X}, and every $f : \{-1, 1\}^n \to X$, one has $P(f) \le H(f) \le V(f)$, $P_+(f) \le V(f)$, and $E_{\mathrm{Four}}(f) \le n^2 V(f) \le n^2 E_\Delta(f)$.
+\item For every $m \ge 0$, the hyperboloid model \texttt{HyperbolicSpace m} of real hyperbolic space $\mathbb{H}^m$ (equipped with $d(x, y) = \mathrm{arccosh}(-\langle x, y \rangle_{\mathcal{L}})$) is a nonempty complete $\mathrm{CAT}(0)$ metric space satisfying \leandecl{HasHilbertLog}, hence satisfies all inequalities in (1).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Complete $\mathbb{R}$-trees and metric $\ell_2$-products]
+\begin{enumerate}
+\item Say that $(X, d_X)$ is an $\mathbb{R}$-tree (\texttt{IsRTree X}) if it is $\mathrm{CAT}(0)$ and satisfies the Gromov four-point inequality $d_X(x, z) + d_X(y, w) \le \max\{d_X(x, y) + d_X(z, w),\, d_X(x, w) + d_X(y, z)\}$. For every $n \ge 1$, every nonempty complete $\mathbb{R}$-tree $X$, and every $f : \{-1, 1\}^n \to X$,
+\[
+P(f) \le \frac{5}{2}\, V(f), \qquad
+  H(f) \le (3 + 2\sqrt{2})\, V(f), \qquad
+  E_{\mathrm{Four}}(f) \le \frac{5}{2}\, n^2 V(f) \le \frac{5}{2}\, n^2 E_\Delta(f).
+\]
+\item If $X, Y$ are nonempty complete $\mathrm{CAT}(0)$ spaces, then their metric $\ell_2$-product $X \times_2 Y$ (\texttt{L2Prod X Y}) is complete $\mathrm{CAT}(0)$ and preserves $P(f) \le C\, V(f)$, $H(f) \le C\, V(f)$, and $P_+(f) \le C\, V(f)$ with the same constant $C \ge 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Spectral collapse, injective collapse, and the tripod threshold $n = 4$]
+For every index type $I$, the metric star-tree $T_I$ (\texttt{StarTree I}) is a nonempty complete $\mathbb{R}$-tree; write $T_k = T_{[k]}$.
+\begin{enumerate}
+\item For every $n \ge 2$, there exists $f : \{-1, 1\}^n \to T_4$ with $V(f) = 1$, $E_\Delta(f) = (2n - 2)^2 \ge n^2$, $P(f) = H(f) = P_+(f) = E_{\mathrm{Four}}(f) = 0$, and $\|\widehat{f}(A)\|^2 = 0$ for every nonempty $A \subseteq [n]$.
+\item For every $n \ge 2$, there exists an injective map $f : \{-1, 1\}^n \to T_{\{-1, 1\}^n}$ with $b(f(S)) = b(f|_S)$ for all nonempty $S$, $V(f) = 1$, $E_\Delta(f) = n^2$, and $P(f) = H(f) = P_+(f) = E_{\mathrm{Four}}(f) = 0$. Moreover, for every $n \ge 6$, there exists an injective map $f : \{-1, 1\}^n \to T_3$ into the fixed tripod with $b(f(S)) = b(f|_S)$ for all nonempty $S$, $V(f) \ge 1$, $E_\Delta(f) > 0$, and $P(f) = H(f) = P_+(f) = E_{\mathrm{Four}}(f) = 0$.
+\item On the fixed tripod $T_3$: for $1 \le n \le 3$ and every $f : \{-1, 1\}^n \to T_3$, one has $P(f) = 0 \iff E_{\mathrm{Four}}(f) = 0 \iff f$ is constant; for every $n \ge 4$, there exists $f : \{-1, 1\}^n \to T_3$ with $V(f) = 1$, $E_\Delta(f) > 0$, $P(f) = H(f) = P_+(f) = E_{\mathrm{Four}}(f) = 0$, and $\|\widehat{f}(A)\|^2 = 0$ for all nonempty $A \subseteq [n]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Laplacian ratio threshold $n = 3$ and $\Omega(\sqrt{n})$ divergence on $T_3$]
+\begin{enumerate}
+\item At $n = 3$, there exists $f : \{-1, 1\}^3 \to T_3$ with $V(f) = P(f) = \frac{3}{2}$, $E_\Delta(f) = 21$, and $E_{\mathrm{Four}}(f) = \frac{49}{8} = \frac{7}{24} E_\Delta(f) > \frac{1}{4} E_\Delta(f)$.
+\item For every $n \ge 3$, there exists $f : \{-1, 1\}^n \to T_3$ such that $E_\Delta(f) > 0$, $E_{\mathrm{Four}}(f) > \frac{1}{4} E_\Delta(f)$, and
+\[
+E_{\mathrm{Four}}(f) \ge \frac{1}{384}\, \sqrt{n}\, E_\Delta(f).
+\]
+In particular, for every $C > 0$ there exists $N \in \mathbb{N}$ such that for all $n \ge N$ some $f : \{-1, 1\}^n \to T_3$ satisfies $E_\Delta(f) > 0$ and $E_{\mathrm{Four}}(f) > C\, E_\Delta(f)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Berestovskii cone over the Heawood graph]
+The Euclidean cone $X_{\mathrm{Hea}} = \mathrm{Cone}(\Gamma_{\mathrm{Hea}}, \pi/3)$ (\leandecl{HeawoodCone}) over the $14$-vertex, $21$-edge girth-$6$ Heawood graph with edge length $\pi/3$ is a nonempty complete $\mathrm{CAT}(0)$ metric space. For every $n \ge 3$, there exists $f : \{-1, 1\}^n \to X_{\mathrm{Hea}}$ with $V(f) = \frac{7}{8}$ and $P_+(f) = \frac{63}{64} = \frac{9}{8} V(f) > V(f)$. Consequently, $X_{\mathrm{Hea}}$ does not admit Hilbertian logarithmic charts.
+\end{theorem}
+
+\section{Preliminaries on CAT(0) Barycenters and Walsh Characters}
+
+\subsection{Global CAT(0) convexity, empirical barycenters, and quasilinearization}
+
+A metric space $(X, d_X)$ is globally $\mathrm{CAT}(0)$ (\texttt{IsCAT0 X}) \cite{BH99,Stu03} if for every $x, y \in X$ there exists a curve $\gamma : \mathbb{R} \to X$ with $\gamma(0) = x$, $\gamma(1) = y$, and
+
+\begin{equation}
+d_X(z, \gamma(t))^2 \le (1 - t)\, d_X(z, x)^2 + t\, d_X(z, y)^2 - t (1 - t)\, d_X(x, y)^2
+  \qquad (\forall z \in X,\ \forall t \in [0, 1]). \tag{2.1}
+\end{equation}
+Taking $z \in \{x, y\}$ gives $d_X(x, \gamma(t)) = t\, d_X(x, y)$ and $d_X(\gamma(t), y) = (1 - t)\, d_X(x, y)$. For a finite nonempty index type $I$ of size $N = |I|$ and $g : I \to X$, write $\Phi_g(q) = \frac{1}{N} \sum_{i \in I} d_X(g(i), q)^2$ and $M = \inf_{q \in X} \Phi_g(q) \ge 0$. Averaging (2.1) over $z = g(i)$ at $t = \frac{1}{2}$ yields for any $p, q \in X$ and midpoint $m = \gamma(\frac{1}{2})$ the parallelogram-defect estimate
+
+\begin{equation}
+\frac{1}{4}\, d_X(p, q)^2 \le \frac{1}{2}\, \Phi_g(p) + \frac{1}{2}\, \Phi_g(q) - \Phi_g(m)
+  \le \frac{1}{2}\bigl(\Phi_g(p) - M\bigr) + \frac{1}{2}\bigl(\Phi_g(q) - M\bigr). \tag{2.2}
+\end{equation}
+\begin{lemma}[Existence, uniqueness, variance inequality, and $L^1$ contraction \cite{Stu03,Bac14}]
+Let $(X, d_X)$ be a nonempty complete $\mathrm{CAT}(0)$ space and $I$ a nonempty finite set.
+\begin{enumerate}
+\item Every $g : I \to X$ has a unique empirical barycenter $b(g) \in X$ minimizing $\Phi_g$.
+\item (Sturm's variance inequality) For every $q \in X$,
+\begin{equation}
+\Phi_g(b(g)) + d_X(b(g), q)^2 \le \Phi_g(q). \tag{2.3}
+\end{equation}
+\item (Wasserstein contraction) For any $g_1, g_2 : I \to X$,
+\begin{equation}
+d_X\bigl(b(g_1), b(g_2)\bigr) \le \frac{1}{|I|} \sum_{i \in I} d_X\bigl(g_1(i), g_2(i)\bigr). \tag{2.4}
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Choose $p_k \in X$ with $\Phi_g(p_k) < M + 2^{-k}$. By (2.2), $d_X(p_k, p_\ell)^2 \le 2(2^{-k} + 2^{-\ell})$, so $(p_k)$ is Cauchy and converges in $X$ to some $p_*$. Continuity of $\Phi_g$ gives $\Phi_g(p_*) = M$, and (2.2) yields uniqueness (\leandecl{barycenter} selects $p_*$ when \texttt{IsCAT0 X} and an arbitrary point otherwise).
+
+(2) Let $\gamma$ satisfy (2.1) with $\gamma(0) = b(g)$ and $\gamma(1) = q$. For every $t \in (0, 1]$, averaging (2.1) over $z = g(i)$ gives
+
+\[
+\Phi_g(b(g)) \le \Phi_g(\gamma(t))
+  \le (1 - t)\, \Phi_g(b(g)) + t\, \Phi_g(q) - t (1 - t)\, d_X(b(g), q)^2.
+\]
+Rearranging and dividing by $t > 0$ gives $(1 - t)\, d_X(b(g), q)^2 \le \Phi_g(q) - \Phi_g(b(g))$; letting $t \downarrow 0$ yields (2.3).
+
+(3) We first recall the Berg-Nikolaev quasilinearization Cauchy-Schwarz inequality \cite{BN08,Stu03}: for all $x, y, u, v \in X$,
+
+\begin{equation}
+d_X(x, v)^2 + d_X(y, u)^2 - d_X(x, u)^2 - d_X(y, v)^2 \le 2\, d_X(x, y)\, d_X(u, v). \tag{2.5}
+\end{equation}
+Indeed, choose curves $\alpha$ joining $x$ to $v$ and $\beta$ joining $u$ to $y$ as in (2.1), and write $a = d_X(x, v)$, $c = d_X(u, y)$. For every $s, t \in (0, 1)$, applying (2.1) to $z = \beta(s)$ along $\alpha(t)$ and then expanding $d_X(x, \beta(s))^2$ and $d_X(v, \beta(s))^2$ via (2.1) along $\beta(s)$ yields
+
+\begin{equation}
+\begin{aligned}
+  0 \le d_X(\alpha(t), \beta(s))^2
+  &\le (1 - t)(1 - s)\, d_X(x, u)^2 + (1 - t) s\, d_X(x, y)^2 \\
+  &\quad + t(1 - s)\, d_X(v, u)^2 + t s\, d_X(v, y)^2 - t(1 - t) a^2 - s(1 - s) c^2.
+\end{aligned} \tag{2.6}
+\end{equation}
+Given any $\lambda > 0$, set $t = \frac{\lambda}{\lambda + 1} \in (0, 1)$ and $s = \frac{1}{\lambda + 1} = 1 - t$. Dividing (2.6) by $t(1 - t) = s(1 - s) = \frac{\lambda}{(\lambda + 1)^2} > 0$ gives
+
+\begin{equation}
+d_X(x, v)^2 + d_X(y, u)^2 \le d_X(x, u)^2 + d_X(y, v)^2
+  + \frac{1}{\lambda}\, d_X(x, y)^2 + \lambda\, d_X(u, v)^2. \tag{2.7}
+\end{equation}
+Taking $\lambda = d_X(x, y) / d_X(u, v)$ when both distances are positive, and letting $\lambda \to 0^+$ or $\lambda \to +\infty$ when one vanishes, produces (2.5).
+
+Finally, summing (2.3) for $(g_1, b(g_2))$ and $(g_2, b(g_1))$ and applying (2.5) to each $i \in I$ with $(x, y, u, v) = (g_1(i), g_2(i), b(g_1), b(g_2))$ gives
+
+\begin{align*}
+2\, d_X\bigl(b(g_1), b(g_2)\bigr)^2
+  &\le \frac{1}{|I|} \sum_{i \in I} \bigl(d_X(g_1(i), b(g_2))^2 + d_X(g_2(i), b(g_1))^2 \\
+  &\qquad\qquad - d_X(g_1(i), b(g_1))^2 - d_X(g_2(i), b(g_2))^2\bigr) \\
+  &\le \frac{2}{|I|} \sum_{i \in I} d_X\bigl(g_1(i), g_2(i)\bigr)\, d_X\bigl(b(g_1), b(g_2)\bigr),
+\end{align*}
+which simplifies to (2.4).
+\end{proof}
+
+\subsection{Walsh characters and coordinate projection}
+
+For $A, B \subseteq [n]$ and $x \in \{-1, 1\}^n$, the Walsh characters satisfy $W_\emptyset(x) = 1$, $W_A(x) \in \{\pm 1\}$, $W_A(x) W_B(x) = W_{A \triangle B}(x)$, $W_A(x \oplus e_j) = -W_A(x)$ if $j \in A$ and $W_A(x)$ if $j \notin A$, and $\sum_{x \in \{-1, 1\}^n} W_A(x) = 2^n \mathbf{1}_{A = \emptyset}$. Hence $|A_+| = |A_-| = 2^{n - 1}$ for all nonempty $A \subseteq [n]$, and the characters $\{W_A\}_{A \subseteq [n]}$ are orthonormal in $L^2(\{-1, 1\}^n, 2^{-n} \#)$.
+
+\begin{lemma}[Coordinate-projection invariance]
+Let $m \le n$, let $X$ be a nonempty complete $\mathrm{CAT}(0)$ space, and let $f_0 : \{-1, 1\}^m \to X$. Define $f : \{-1, 1\}^n \to X$ by $f(x_0, \dots, x_{n - 1}) = f_0(x_0, \dots, x_{m - 1})$. Then $b(f) = b(f_0)$, $V(f) = V(f_0)$, $P(f) = P(f_0)$, $H(f) = H(f_0)$, $P_+(f) = P_+(f_0)$, and $E_{\mathrm{Four}}(f) = E_{\mathrm{Four}}(f_0)$.
+\end{lemma}
+
+\begin{proof}
+Under the product decomposition $\{-1, 1\}^n \cong \{-1, 1\}^m \times \{-1, 1\}^{n - m}$, every function of $f(x)$ replicates each fiber value $2^{n - m}$ times, so $b(f) = b(f_0)$ and $V(f) = V(f_0)$. Decompose each nonempty $A \subseteq [n]$ as $A = A_0 \sqcup A_1$ with $A_0 \subseteq [m]$ and $A_1 \subseteq \{m, \dots, n - 1\}$. If $A_1 \neq \emptyset$, then for each fixed $u \in \{-1, 1\}^m$ there are equally many $v \in \{-1, 1\}^{n - m}$ ($2^{n - m - 1}$ each) with $W_{A_1}(v) = +1$ and $W_{A_1}(v) = -1$; hence both $A_+$ and $A_-$ multiply every fiber of $f_0$ by $2^{n - m - 1}$, forcing $b(f|_{A_+}) = b(f|_{A_-}) = b(f_0)$ and cancelling all modes with $A_1 \neq \emptyset$ from $P$, $H$, $P_+$, and $E_{\mathrm{Four}}$. If $A_1 = \emptyset$, then $A_0 \neq \emptyset$, $|A| = |A_0|$, and $A_\pm = (A_0)_\pm \times \{-1, 1\}^{n - m}$, giving $b(f|_{A_\pm}) = b(f_0|_{(A_0)_\pm})$. Summing over $A_0$ yields all six equalities.
+\end{proof}
+
+\section{\texorpdfstring{Hilbert Spaces, the Jordan-von Neumann Converse, and Dimensions $1$ and $2$}{Hilbert Spaces, the Jordan-von Neumann Converse, and Dimensions 1 and 2}}
+
+\begin{proof}[Proof of Theorem 1.3]
+(1) Let $E$ be a real inner product space and $f : \{-1, 1\}^n \to E$ with $n \ge 1$. Write $\widehat{f}(A) = 2^{-n} \sum_x W_A(x) f(x)$. Because $A_+ \sqcup A_- = \{-1, 1\}^n$ and $|A_\pm| = 2^{n - 1}$, we have $\widehat{f}(A) = \frac{1}{2}(m_{A_+}(f) - m_{A_-}(f))$ for every nonempty $A$, while $\widehat{f}(\emptyset) = m(f) = 2^{-n} \sum_x f(x)$. Dual Walsh orthogonality $2^{-n} \sum_{A \subseteq [n]} W_A(x) W_A(y) = \mathbf{1}_{x = y}$ yields $f(x) - m(f) = \sum_{A \neq \emptyset} W_A(x) \widehat{f}(A)$; expanding the inner product and using $2^{-n} \sum_x W_A(x) W_B(x) = \mathbf{1}_{A = B}$ gives $V(f) = \sum_{A \neq \emptyset} \|\widehat{f}(A)\|^2 = P(f)$. Next set $L(x) = n(f(x) - m_f(x)) = \sum_{j \in [n]} (f(x) - f(x \oplus e_j))$. Using the involution $x \mapsto x \oplus e_j$ and $W_A(x \oplus e_j) = (-1)^{\mathbf{1}_{j \in A}} W_A(x)$,
+
+\[
+\widehat{L}(A) = \sum_{j \in [n]} \bigl(1 - (-1)^{\mathbf{1}_{j \in A}}\bigr)\, \widehat{f}(A)
+  = 2 |A|\, \widehat{f}(A)
+\]
+for every $A \subseteq [n]$ (in particular $\widehat{L}(\emptyset) = 0$). Applying Parseval to $L$ yields $E_\Delta(f) = 2^{-n} \sum_x \|L(x)\|^2 = \sum_{A \neq \emptyset} 4 |A|^2 \|\widehat{f}(A)\|^2 = 4 E_{\mathrm{Four}}(f)$ (\leandecl{hilbert\_parseval\_and\_laplacian}).
+
+(2) Let $(E, \|\cdot\|)$ be a real normed space. For any $u, v \in E$, consider the $n = 2$ map $f : \{-1, 1\}^2 \to E$ given by $f(+1, +1) = u$, $f(-1, -1) = -u$, $f(+1, -1) = v$, and $f(-1, +1) = -v$. Its global mean is $m(f) = 0$, so the empirical variance is
+
+\[
+2^{-2} \sum_{x \in \{-1, 1\}^2} \|f(x) - m(f)\|^2 = \frac{\|u\|^2 + \|v\|^2}{2}.
+\]
+For the three nonempty subsets of $\{0, 1\}$, we compute: - $A = \{0\}$: $m_{A_+}(f) = \frac{1}{2}(u + v)$, $m_{A_-}(f) = -\frac{1}{2}(u + v)$, so $\frac{1}{4}\|m_{A_+}(f) - m_{A_-}(f)\|^2 = \frac{1}{4}\|u + v\|^2$; - $A = \{1\}$: $m_{A_+}(f) = \frac{1}{2}(u - v)$, $m_{A_-}(f) = -\frac{1}{2}(u - v)$, so $\frac{1}{4}\|m_{A_+}(f) - m_{A_-}(f)\|^2 = \frac{1}{4}\|u - v\|^2$; - $A = \{0, 1\}$: $m_{A_+}(f) = \frac{1}{2}(u - u) = 0 = \frac{1}{2}(v - v) = m_{A_-}(f)$, so $\frac{1}{4}\|m_{A_+}(f) - m_{A_-}(f)\|^2 = 0$.
+
+Thus the $n = 2$ Bessel inequality for $f$ asserts $\frac{1}{4}(\|u + v\|^2 + \|u - v\|^2) \le \frac{1}{2}(\|u\|^2 + \|v\|^2)$, i.e., $\|u + v\|^2 + \|u - v\|^2 \le 2(\|u\|^2 + \|v\|^2)$ for all $u, v \in E$. Replacing $(u, v)$ by $(u + v, u - v)$ produces $4(\|u\|^2 + \|v\|^2) \le 2(\|u + v\|^2 + \|u - v\|^2)$, forcing the exact parallelogram identity $\|u + v\|^2 + \|u - v\|^2 = 2(\|u\|^2 + \|v\|^2)$ and hence an inner product by Jordan and von Neumann \cite{JvN35}. The converse follows from (1) (\leandecl{normed\_bessel\_dim\_two\_iff\_inner}).
+
+(3) Let $X$ be a nonempty complete $\mathrm{CAT}(0)$ space. Note that for any $n \ge 1$ and nonempty $A$, the triangle inequality $d_X(b(f|_{A_+}), b(f|_{A_-})) \le d_X(b(f|_{A_+}), b(f)) + d_X(b(f|_{A_-}), b(f))$ and $(a + c)^2 \le 2(a^2 + c^2)$ imply
+
+\begin{equation}
+\|\widehat{f}(A)\|^2 \le \frac{1}{2}\Bigl(d_X\bigl(b(f|_{A_+}), b(f)\bigr)^2
+  + d_X\bigl(b(f|_{A_-}), b(f)\bigr)^2\Bigr), \qquad \text{hence } P(f) \le H(f). \tag{3.1}
+\end{equation}
+For $n = 1$, write $p = f(+1)$, $q = f(-1)$, and $D = d_X(p, q)$. The sole nonempty subset is $A = \{0\}$ with $b(f|_{A_+}) = p$ and $b(f|_{A_-}) = q$, while $b(f)$ is the metric midpoint $m$ of $p$ and $q$ (by (2.1) at $t = \frac{1}{2}$ and Cauchy-Schwarz $\frac{1}{2}(d_X(p, z)^2 + d_X(q, z)^2) \ge \frac{1}{4} D^2$). Therefore $d_X(p, m) = d_X(q, m) = \frac{1}{2} D$, giving $P(f) = H(f) = P_+(f) = V(f) = E_{\mathrm{Four}}(f) = \frac{1}{4} D^2$. Moreover $m_f(+1) = q$ and $m_f(-1) = p$, so $E_\Delta(f) = D^2 = 4 E_{\mathrm{Four}}(f)$ (\leandecl{cat0\_dim\_one\_identities}).
+
+For $n = 2$, label the four cube values $x_{00} = f(+1, +1)$, $x_{01} = f(+1, -1)$, $x_{10} = f(-1, +1)$, $x_{11} = f(-1, -1)$, and write $b = b(f)$. The three nonempty subsets of $\{0, 1\}$ partition the six two-element subsets of $\{-1, 1\}^2$ into three complementary pairs: $\{0\}_+ = \{x_{00}, x_{01}\}$, $\{0\}_- = \{x_{10}, x_{11}\}$; $\{1\}_+ = \{x_{00}, x_{10}\}$, $\{1\}_- = \{x_{01}, x_{11}\}$; $\{0, 1\}_+ = \{x_{00}, x_{11}\}$, $\{0, 1\}_- = \{x_{01}, x_{10}\}$. Write $m_{uv}$ for the two-point barycenter (metric midpoint) of $u$ and $v$. By (2.1) at $t = \frac{1}{2}$ with $z = b$,
+
+\begin{equation}
+d_X(m_{uv}, b)^2 \le \frac{1}{2}\, d_X(u, b)^2 + \frac{1}{2}\, d_X(v, b)^2
+  - \frac{1}{4}\, d_X(u, v)^2. \tag{3.2}
+\end{equation}
+Summing (3.2) over all six pairs gives
+
+\[
+2 H(f) \le \frac{3}{2} \sum_{x} d_X(f(x), b)^2 - \frac{1}{4} \sum_{\{u, v\}} d_X(u, v)^2
+  = 6 V(f) - \frac{1}{4} \sum_{\{u, v\}} d_X(u, v)^2.
+\]
+Since the barycenter definition yields $\frac{1}{4} \sum_{\{u, v\}} d_X(u, v)^2 = \frac{1}{8} \sum_{x, y} d_X(f(x), f(y))^2 \ge 2 V(f)$ -- indeed, for each fixed $y$, applying (2.3) with $q = f(y)$ gives $\frac{1}{4} \sum_x d_X(f(x), f(y))^2 \ge V(f) + d_X(b, f(y))^2$, and averaging over $y$ gives $\frac{1}{16} \sum_{x, y} d_X(f(x), f(y))^2 \ge 2 V(f)$, hence $\sum_{\{u, v\}} d_X(u, v)^2 \ge 16 V(f)$ -- we obtain $2 H(f) \le 6 V(f) - 4 V(f) = 2 V(f)$, so $P(f) \le H(f) \le V(f)$. Similarly, the three positive half-cubes correspond to the three pairs $\{x_{00}, x_{01}\}$, $\{x_{00}, x_{10}\}$, $\{x_{00}, x_{11}\}$ sharing $x_{00}$; summing (3.2) over them gives
+
+\begin{align*}
+P_+(f) &\le \frac{3}{2}\, d_X(x_{00}, b)^2
+  + \frac{1}{2}\bigl(d_X(x_{01}, b)^2 + d_X(x_{10}, b)^2 + d_X(x_{11}, b)^2\bigr) \\
+  &\quad - \frac{1}{4}\bigl(d_X(x_{00}, x_{01})^2 + d_X(x_{00}, x_{10})^2 + d_X(x_{00}, x_{11})^2\bigr).
+\end{align*}
+Applying (2.3) at $q = x_{00}$ gives $\sum_x d_X(f(x), x_{00})^2 \ge 4 V(f) + 4 d_X(x_{00}, b)^2$, so substituting cancels $\frac{3}{2} d_X(x_{00}, b)^2$ into $\frac{1}{2} d_X(x_{00}, b)^2$ and yields $P_+(f) \le 2 V(f) - V(f) = V(f)$.
+
+Finally, we prove the sharp $n = 2$ Laplacian inequality $E_{\mathrm{Four}}(f) \le \frac{1}{4} E_\Delta(f)$. Let $m_+ = m_{x_{00}, x_{11}}$ and $m_- = m_{x_{01}, x_{10}}$ be the two diagonal midpoints. The neighbor sets of $x_{00}$ and $x_{11}$ are both $\{x_{01}, x_{10}\}$ (barycenter $m_-$), while those of $x_{01}$ and $x_{10}$ are both $\{x_{00}, x_{11}\}$ (barycenter $m_+$). Thus
+
+\[
+E_\Delta(f) = d_X(x_{00}, m_-)^2 + d_X(x_{11}, m_-)^2 + d_X(x_{01}, m_+)^2 + d_X(x_{10}, m_+)^2,
+\]
+while $E_{\mathrm{Four}}(f) = \frac{1}{4} d_X(m_{x_{00}, x_{01}}, m_{x_{10}, x_{11}})^2 + \frac{1}{4} d_X(m_{x_{00}, x_{10}}, m_{x_{01}, x_{11}})^2 + d_X(m_+, m_-)^2$. Applying (3.2) to $(x_{00}, x_{11})$ with $z = m_-$ and to $(x_{01}, x_{10})$ with $z = m_+$ gives
+
+\begin{equation}
+2\, d_X(m_+, m_-)^2 + \frac{1}{4}\bigl(d_X(x_{00}, x_{11})^2 + d_X(x_{01}, x_{10})^2\bigr)
+  \le \frac{1}{2}\, E_\Delta(f). \tag{3.3}
+\end{equation}
+On the other hand, by midpoint Wasserstein contraction (2.4) applied in both pairings,
+
+\begin{align*}
+d_X(m_{x_{00}, x_{01}}, m_{x_{10}, x_{11}}) &\le \frac{d_X(x_{00}, x_{11}) + d_X(x_{01}, x_{10})}{2}, \\
+d_X(m_{x_{00}, x_{10}}, m_{x_{01}, x_{11}}) &\le \frac{d_X(x_{00}, x_{11}) + d_X(x_{01}, x_{10})}{2},
+\end{align*}
+so each of the two $|A| = 1$ modes is bounded by $\frac{1}{8}(d_X(x_{00}, x_{11})^2 + d_X(x_{01}, x_{10})^2)$, and their sum is bounded by $\frac{1}{4}(d_X(x_{00}, x_{11})^2 + d_X(x_{01}, x_{10})^2)$. Dividing (3.3) by $2$ only loses a factor on the edges; to retain exact constant $\frac{1}{4}$, apply (2.4) instead between $m_{x_{00}, x_{01}}$ and $m_{x_{10}, x_{11}}$ via (3.2): applying (2.6) at $s = t = \frac{1}{2}$ to $(x_{00}, x_{01})$ and $(x_{11}, x_{10})$ yields
+
+\begin{align*}
+d_X(m_{x_{00}, x_{01}}, m_{x_{10}, x_{11}})^2
+  &\le \frac{1}{4}\bigl(d_X(x_{00}, x_{11})^2 + d_X(x_{01}, x_{10})^2
+    + d_X(x_{00}, x_{10})^2 \\
+  &\qquad + d_X(x_{01}, x_{11})^2
+    - d_X(x_{00}, x_{01})^2 - d_X(x_{10}, x_{11})^2\bigr),
+\end{align*}
+and symmetrically
+
+\begin{align*}
+d_X(m_{x_{00}, x_{10}}, m_{x_{01}, x_{11}})^2
+  &\le \frac{1}{4}\bigl(d_X(x_{00}, x_{11})^2 + d_X(x_{01}, x_{10})^2
+    + d_X(x_{00}, x_{01})^2 \\
+  &\qquad + d_X(x_{10}, x_{11})^2
+    - d_X(x_{00}, x_{10})^2 - d_X(x_{01}, x_{11})^2\bigr).
+\end{align*}
+Adding these two inequalities cancels all four cube-edge squares identically, giving
+
+\begin{equation}
+\begin{aligned}
+\frac{1}{4}\, d_X(m_{x_{00}, x_{01}}, m_{x_{10}, x_{11}})^2
+  &+ \frac{1}{4}\, d_X(m_{x_{00}, x_{10}}, m_{x_{01}, x_{11}})^2 \\
+  &\le \frac{1}{8}\bigl(d_X(x_{00}, x_{11})^2 + d_X(x_{01}, x_{10})^2\bigr).
+\end{aligned} \tag{3.4}
+\end{equation}
+Adding (3.4) to $\frac{1}{2}$ of (3.3) yields $E_{\mathrm{Four}}(f) \le \frac{1}{4} E_\Delta(f)$ with exact constant $\frac{1}{4}$, completing the proof of Theorem~1.3(3).
+\end{proof}
+
+\section{\texorpdfstring{Universal CAT(0) Inequalities: Random Half-Sets, Poincare, and Level $1$}{Universal CAT(0) Inequalities: Random Half-Sets, Poincare, and Level 1}}
+
+\subsection{Leave-one-out variance monotonicity and random half-sets}
+
+\begin{proof}[Proof of Theorem 1.4]
+(1) Let $m \ge 2$, $g : [m] \to X$, $b = b(g)$, and for each $i \in [m]$ let $b_i = b(g^{(i)})$ be the barycenter of the $(m - 1)$-point subfamily omitting $i$, with variance $V_i = \frac{1}{m - 1} \sum_{j \neq i} d_X(g(j), b_i)^2$. Applying Lemma 2.1(2) to $g$ with $q = b_i$ gives
+
+\[
+V(g) + d_X(b, b_i)^2 \le \frac{1}{m} \sum_{j = 0}^{m - 1} d_X(g(j), b_i)^2
+  = \frac{m - 1}{m}\, V_i + \frac{1}{m}\, d_X(g(i), b_i)^2.
+\]
+By the triangle inequality and Cauchy-Schwarz with weights, for every $\lambda = m - 1 > 0$,
+
+\begin{align*}
+d_X(g(i), b_i)^2 &\le \bigl(d_X(g(i), b) + d_X(b, b_i)\bigr)^2 \\
+  &\le \Bigl(1 + \frac{1}{m - 1}\Bigr) d_X(g(i), b)^2 + m\, d_X(b, b_i)^2
+  = \frac{m}{m - 1}\, d_X(g(i), b)^2 + m\, d_X(b, b_i)^2.
+\end{align*}
+Dividing by $m$ cancels $d_X(b, b_i)^2$ completely, leaving
+
+\[
+V(g) \le \frac{m - 1}{m}\, V_i + \frac{1}{m - 1}\, d_X(g(i), b)^2.
+\]
+Averaging over $i \in [m]$ gives $V(g) \le \frac{m - 1}{m} \cdot \frac{1}{m} \sum_{i = 0}^{m - 1} V_i + \frac{1}{m - 1} V(g)$, hence $\frac{m - 1}{m} \cdot \frac{1}{m} \sum_{i = 0}^{m - 1} V_i \ge \frac{m - 2}{m - 1} V(g)$, which rearranges to $\frac{1}{m} \sum_{i = 0}^{m - 1} V_i \ge \frac{m(m - 2)}{(m - 1)^2} V(g)$ (\leandecl{leaveOneOut\_variance\_ge}).
+
+(2) Let $n \ge 1$ and $N = 2^n \ge 2$, and set $\mathcal{F}_k = \{S \subseteq \{-1, 1\}^n : |S| = k\}$ and $\overline{V}_k = |\mathcal{F}_k|^{-1} \sum_{S \in \mathcal{F}_k} \mathrm{Var}(f|_S)$ for $1 \le k \le N$, where $\mathrm{Var}(f|_S) = |S|^{-1} \sum_{x \in S} d_X(f(x), b(f|_S))^2$. For every $2 \le m \le N$, double counting pairs $(S, x)$ with $S \in \mathcal{F}_m$ and $x \in S$ (each $T \in \mathcal{F}_{m - 1}$ extends to $N - m + 1$ sets $S \in \mathcal{F}_m$) together with part (1) gives $\overline{V}_{m - 1} \ge \frac{m(m - 2)}{(m - 1)^2} \overline{V}_m$. Iterating from $m = N$ down to $m = k + 1$ for any $1 \le k \le N - 1$ yields a telescoping product:
+
+\[
+\overline{V}_k \ge \overline{V}_N \prod_{m = k + 1}^{N} \frac{m}{m - 1} \cdot \frac{m - 2}{m - 1}
+  = V(f) \cdot \frac{N}{k} \cdot \frac{k - 1}{N - 1}
+  = \frac{N (k - 1)}{k (N - 1)}\, V(f).
+\]
+Specializing to $k = 2^{n - 1} = N / 2$ (noting $\overline{V}_1 = 0$ also agrees for $n = 1$) gives
+
+\begin{equation}
+\overline{V}_{2^{n - 1}} \ge \frac{2 (2^{n - 1} - 1)}{2^n - 1}\, V(f)
+  = \Bigl(1 - \frac{1}{2^n - 1}\Bigr) V(f). \tag{4.1}
+\end{equation}
+On the other hand, applying Lemma 2.1(2) to each $S \in \mathcal{H}_n = \mathcal{F}_{2^{n - 1}}$ with $q = b(f)$ gives $\mathrm{Var}(f|_S) + d_X(b(f|_S), b(f))^2 \le 2^{-(n - 1)} \sum_{x \in S} d_X(f(x), b(f))^2$. Averaging over $S \in \mathcal{H}_n$ (each vertex $x$ lies in $\frac{1}{2} |\mathcal{H}_n|$ half-sets) yields $\overline{V}_{2^{n - 1}} + |\mathcal{H}_n|^{-1} \sum_{S \in \mathcal{H}_n} d_X(b(f|_S), b(f))^2 \le V(f)$. Combining with (4.1) and multiplying by $2^n - 1$ proves $\frac{2^n - 1}{|\mathcal{H}_n|} \sum_{S \in \mathcal{H}_n} d_X(b(f|_S), b(f))^2 \le V(f)$. Finally, since $S \mapsto S^c$ is an involution on $\mathcal{H}_n$, the triangle inequality gives $\frac{1}{4} d_X(b(f|_S), b(f|_{S^c}))^2 \le \frac{1}{2}(d_X(b(f|_S), b(f))^2 + d_X(b(f|_{S^c}), b(f))^2)$, yielding the first inequality after averaging (\leandecl{cat0\_random\_halfSet\_bessel}).
+\end{proof}
+
+\subsection{\texorpdfstring{Harmonic rigidity, Enflo-Laplacian Poincare, and level-$1$ Bessel}{Harmonic rigidity, Enflo-Laplacian Poincare, and level-1 Bessel}}
+
+\begin{proof}[Proof of Theorem 1.5]
+We first prove the pairwise Enflo-Poincare inequality \cite{Enf70,MN13}
+
+\begin{equation}
+2^{-2n} \sum_{x, y \in \{-1, 1\}^n} d_X(f(x), f(y))^2 \le \frac{1}{2}\, \mathrm{Dir}(f) \tag{4.2}
+\end{equation}
+by induction on $n \ge 1$. For $n = 1$, both sides equal $\frac{1}{2} d_X(f(+1), f(-1))^2$. From $n$ to $n + 1$, partition pairs $(x, y)$ in $\{-1, 1\}^n \times \{\pm 1\}$ according to whether their last coordinates agree or differ. For opposite last coordinates, applying (2.7) at $\lambda = 1$ to $(f(u, +1), f(u, -1), f(v, +1), f(v, -1))$ gives
+
+\begin{multline*}
+d_X(f(u, +1), f(v, -1))^2 + d_X(f(u, -1), f(v, +1))^2 \\
+  \le d_X(f(u, +1), f(v, +1))^2 + d_X(f(u, -1), f(v, -1))^2 \\
+    + d_X(f(u, +1), f(u, -1))^2 + d_X(f(v, +1), f(v, -1))^2.
+\end{multline*}
+Adding $d_X(f(u, +1), f(v, +1))^2 + d_X(f(u, -1), f(v, -1))^2$ to both sides, averaging over $u, v \in \{-1, 1\}^n$, and applying the induction hypothesis to the two slices $u \mapsto f(u, \pm 1)$ yields (4.2) for $n + 1$. Averaging Sturm's variance inequality (2.3) over $q = f(y)$ gives $2 V(f) \le 2^{-2n} \sum_{x, y} d_X(f(x), f(y))^2$, so (4.2) implies $V(f) \le \frac{1}{4} \mathrm{Dir}(f)$.
+
+Next we establish the sharp dimension-free inequality $\mathrm{Dir}(f) \le 4 E_\Delta(f)$. Let $b = b(f)$ and $R = 2^{-n} \sum_{x \in \{-1, 1\}^n} \sum_{j \in [n]} d_X(f(x \oplus e_j), m_f(x))^2$. For each $x \in \{-1, 1\}^n$, applying Lemma 2.1(2) to $j \mapsto f(x \oplus e_j)$ at $q = b$ gives $\frac{1}{n} \sum_{j \in [n]} d_X(f(x \oplus e_j), m_f(x))^2 \le \frac{1}{n} \sum_{j \in [n]} d_X(f(x \oplus e_j), b)^2 - d_X(m_f(x), b)^2$. Since $2^{-n} \sum_x d_X(f(x \oplus e_j), b)^2 = V(f)$ for each $j$, and squaring $|d_X(f(x), b) - d_X(f(x), m_f(x))| \le d_X(m_f(x), b)$ gives $d_X(f(x), b)^2 - d_X(m_f(x), b)^2 \le 2 d_X(f(x), m_f(x)) d_X(f(x), b) - d_X(f(x), m_f(x))^2$, averaging over $x$ and multiplying by $n$ yield, via Cauchy-Schwarz and $V(f) \le \frac{1}{4} \mathrm{Dir}(f)$,
+
+\begin{equation}
+R + \frac{1}{n}\, E_\Delta(f)
+  \le 2n\, 2^{-n} \sum_x d_X(f(x), m_f(x))\, d_X(f(x), b)
+  \le 2 \sqrt{E_\Delta(f)}\, \sqrt{V(f)}
+  \le \sqrt{E_\Delta(f)}\, \sqrt{\mathrm{Dir}(f)}. \tag{4.3}
+\end{equation}
+Set $s = \sqrt{\mathrm{Dir}(f)} \ge 0$ and $e = \sqrt{E_\Delta(f)} \ge 0$. For $n = 1$, $m_f(x) = f(x \oplus e_0)$ gives $s^2 = e^2 \le 4 e^2$. For $n \ge 2$, Minkowski's inequality on $d_X(f(x), f(x \oplus e_j)) \le d_X(f(x), m_f(x)) + d_X(m_f(x), f(x \oplus e_j))$ gives $s \le n^{-1/2} e + \sqrt{R}$. If $s \le n^{-1/2} e$, then $s \le 2 e$; otherwise squaring $s - n^{-1/2} e \le \sqrt{R}$ and inserting (4.3) gives
+
+\begin{equation}
+s^2 - \Bigl(1 + \frac{2}{\sqrt{n}}\Bigr) s e + \frac{2}{n}\, e^2 \le 0. \tag{4.4}
+\end{equation}
+If $e = 0$, then $s = 0 \le 2 e$. If $e > 0$ and $t = s / e > 2$, writing $t = 2 + u$ with $u > 0$, the polynomial $t^2 - (1 + 2/\sqrt{n}) t + 2/n$ is positive for $n \ge 4$ (as $1 + 2/\sqrt{n} \le 2$), equals $u^2 + (3 - 2/\sqrt{3}) u + (8/3 - 4/\sqrt{3}) > 0$ for $n = 3$ (as $64 > 48$), and equals $u^2 + (3 - \sqrt{2}) u + (3 - 2\sqrt{2}) > 0$ for $n = 2$ (as $9 > 8$), contradicting (4.4). Hence $s \le 2 e$ and $\mathrm{Dir}(f) \le 4 E_\Delta(f)$ for every $n \ge 1$. (One also obtains $\mathrm{Dir}(f) \le 4 E_\Delta(f)$ in a single step by applying (2.5) to each edge $(f(x), f(x \oplus e_j), m_f(x), f(x))$ after shifting along neighbor pairs.)
+
+Combining $V(f) \le \frac{1}{4} \mathrm{Dir}(f)$ and $\mathrm{Dir}(f) \le 4 E_\Delta(f)$ gives $V(f) \le E_\Delta(f)$. For $E_\Delta(f) \le n\, \mathrm{Dir}(f)$, Lemma 2.1(3) (comparing the constant family $j \mapsto f(x)$ to $j \mapsto f(x \oplus e_j)$) and Cauchy-Schwarz yield $d_X(f(x), m_f(x))^2 \le \frac{1}{n} \sum_{j \in [n]} d_X(f(x), f(x \oplus e_j))^2$; multiplying by $n^2$ and averaging over $x$ gives $E_\Delta(f) \le n\, \mathrm{Dir}(f)$ (\leandecl{cat0\_laplacian\_poincare}). In particular, $E_\Delta(f) = 0$ forces $V(f) = 0$ and hence $f(x) = b(f)$ for all $x$, while every constant map has $m_f(x) = f(x)$ and $E_\Delta(f) = 0$ (\leandecl{cat0\_harmonic\_iff\_const}).
+
+Finally, for each $j \in [n]$, coordinate flip $x \mapsto x \oplus e_j$ maps $\{j\}_+$ bijectively onto $\{j\}_-$. By Lemma 2.1(3) and Cauchy-Schwarz,
+
+\begin{align*}
+d_X\bigl(b(f|_{\{j\}_+}), b(f|_{\{j\}_-})\bigr)^2
+  &\le \Bigl(2^{-(n - 1)} \sum_{x \in \{j\}_+} d_X(f(x), f(x \oplus e_j))\Bigr)^2 \\
+  &\le 2^{-n} \sum_{x \in \{-1, 1\}^n} d_X(f(x), f(x \oplus e_j))^2.
+\end{align*}
+Multiplying by $\frac{1}{4}$ and summing over $j \in [n]$ yields $\sum_{j \in [n]} \|\widehat{f}(\{j\})\|^2 \le \frac{1}{4} \mathrm{Dir}(f) \le E_\Delta(f)$ (\leandecl{cat0\_levelOne\_bessel}).
+\end{proof}
+
+\section{Hilbertian Logarithmic Charts and Real Hyperbolic Spaces}
+
+\subsection{\texorpdfstring{Constant-$1$ Bessel inequality under Hilbertian logarithmic charts}{Constant-1 Bessel inequality under Hilbertian logarithmic charts}}
+
+\begin{proof}[Proof of Theorem 1.6(1) (\leandecl{hilbertLog\_bessel})]
+Let $(X, d_X)$ be a nonempty complete $\mathrm{CAT}(0)$ space satisfying \texttt{HasHilbertLog X}, and let $f : \{-1, 1\}^n \to X$ with $n \ge 1$. Apply \texttt{HasHilbertLog X} at the global barycenter $b = b(f)$ to obtain a real inner product space $(H_b, \langle \cdot, \cdot \rangle)$ and map $L_b : X \to H_b$, and put $F = L_b \circ f : \{-1, 1\}^n \to H_b$.
+
+First, set $\mu = 2^{-n} \sum_x F(x) \in H_b$ and choose a curve $c : \mathbb{R} \to X$ with $c(0) = b$ and $\frac{d}{dt}\big|_{t = 0} d_X(z, c(t))^2 = -2 \langle L_b(z), \mu \rangle$ for all $z \in X$. By optimality of $b = b(f)$, the function $\Psi(t) = 2^{-n} \sum_x d_X(f(x), c(t))^2$ attains its global minimum at $t = 0$, so $0 = \Psi'(0) = -2 \langle \mu, \mu \rangle = -2 \|\mu\|^2$, forcing $\mu = 0$.
+
+Second, let $S \subseteq \{-1, 1\}^n$ be any nonempty subset, $p_S = b(f|_S)$, and $m_S = |S|^{-1} \sum_{x \in S} F(x) \in H_b$. Expanding $\|F(x) - L_b(p_S)\|^2 \le d_X(f(x), p_S)^2$ via $\|F(x)\| = d_X(f(x), b)$ and $\|L_b(p_S)\| = d_X(p_S, b)$ gives
+
+\begin{equation}
+d_X(f(x), b)^2 + d_X(p_S, b)^2 - d_X(f(x), p_S)^2 \le 2 \langle F(x), L_b(p_S) \rangle. \tag{5.1}
+\end{equation}
+Averaging (5.1) over $x \in S$ and applying Lemma 2.1(2) to $f|_S$ at $q = b$ gives $2\, d_X(p_S, b)^2 \le 2 \langle m_S, L_b(p_S) \rangle \le 2 \|m_S\|\, d_X(p_S, b)$, whence $d_X(p_S, b) \le \|m_S\|$.
+
+For every nonempty $A \subseteq [n]$, because $\mu = 0$ and $|A_\pm| = 2^{n - 1}$, we have $m_{A_+} = \widehat{F}(A)$ and $m_{A_-} = -\widehat{F}(A)$, where $\widehat{F}(A) = 2^{-n} \sum_x W_A(x) F(x)$. Thus $d_X(b(f|_{A_\pm}), b)^2 \le \|\widehat{F}(A)\|^2$. Summing over all nonempty $A \subseteq [n]$ and applying Hilbertian Parseval with $\mu = 0$ and $\|F(x)\| = d_X(f(x), b)$ gives $H(f) \le \sum_{A \neq \emptyset} \|\widehat{F}(A)\|^2 = 2^{-n} \sum_x \|F(x)\|^2 = V(f)$ and $P_+(f) \le V(f)$, while (3.1) yields $P(f) \le H(f) \le V(f)$. Finally, since $|A|^2 \le n^2$ and $V(f) \le E_\Delta(f)$ (Theorem 1.5(2)), $E_{\mathrm{Four}}(f) \le n^2 P(f) \le n^2 V(f) \le n^2 E_\Delta(f)$.
+\end{proof}
+
+\subsection{\texorpdfstring{Real hyperbolic space $\mathbb{H}^m$ and Rauch comparison}{Real hyperbolic space Hm and Rauch comparison}}
+
+\begin{proof}[Proof of Theorem 1.6(2) (\leandecl{hyperbolicSpace\_bessel})]
+For $m \in \mathbb{N}$, define the Minkowski bilinear form on $\mathbb{R}^{m + 1}$ by $[x, y] = -x_0 y_0 + \sum_{i = 1}^{m} x_i y_i$ and set
+
+\[
+\mathbb{H}^m = \bigl\{x \in \mathbb{R}^{m + 1} : [x, x] = -1 \text{ and } x_0 > 0\bigr\}
+\]
+(\texttt{HyperbolicSpace m}), which contains $o = (1, 0, \dots, 0)$. Writing $x = (x_0, \bar{x})$ with $x_0 = \sqrt{1 + \|\bar{x}\|^2}$, Cauchy-Schwarz gives $-[x, y] = x_0 y_0 - \langle \bar{x}, \bar{y} \rangle \ge \sqrt{1 + \|\bar{x}\|^2}\sqrt{1 + \|\bar{y}\|^2} - \|\bar{x}\|\|\bar{y}\| \ge 1$, with equality if and only if $x = y$. Define $\mathrm{arccosh}(u) = \log(u + \sqrt{u^2 - 1})$ for $u \ge 1$ and $d_{\mathbb{H}}(x, y) = \mathrm{arccosh}(-[x, y])$, so $\cosh d_{\mathbb{H}}(x, y) = -[x, y]$ and $\sinh d_{\mathbb{H}}(x, y) = \sqrt{[x, y]^2 - 1}$.
+
+For every $y \in \mathbb{H}^m$, the restriction of $[\cdot, \cdot]$ to the tangent space $T_y \mathbb{H}^m = \{v \in \mathbb{R}^{m + 1} : [v, y] = 0\}$ is positive definite: $[v, y] = 0$ gives $v_0^2 y_0^2 = \langle \bar{v}, \bar{y} \rangle^2 \le \|\bar{v}\|^2 (y_0^2 - 1)$, so $[v, v] = \|\bar{v}\|^2 - v_0^2 \ge y_0^{-2} \|\bar{v}\|^2 \ge 0$, vanishing only when $v = 0$. Decomposing $x = a y + u$ and $z = c y + w$ with $a = -[x, y]$, $c = -[z, y]$, and $u, w \in T_y \mathbb{H}^m$ (so $[u, u] = a^2 - 1$ and $[w, w] = c^2 - 1$), Cauchy-Schwarz on $T_y \mathbb{H}^m$ yields $-[x, z] = a c - [u, w] \le a c + \sqrt{a^2 - 1}\sqrt{c^2 - 1} = \cosh(d_{\mathbb{H}}(x, y) + d_{\mathbb{H}}(y, z))$, proving the triangle inequality. For completeness, if $(x^{(k)})$ is $d_{\mathbb{H}}$-Cauchy, then $x_0^{(k)} = -[x^{(k)}, o]$ is bounded and $\|\bar{x}^{(k)} - \bar{x}^{(\ell)}\|^2 = 2(-[x^{(k)}, x^{(\ell)}] - 1) + (x_0^{(k)} - x_0^{(\ell)})^2$, while $|x_0 - y_0| = \frac{|\|\bar{x}\|^2 - \|\bar{y}\|^2|}{x_0 + y_0} \le \frac{\|\bar{x}\| + \|\bar{y}\|}{x_0 + y_0} \|\bar{x} - \bar{y}\|$ with $\frac{\|\bar{x}\| + \|\bar{y}\|}{x_0 + y_0} \le \tanh R < 1$ on the ball $d_{\mathbb{H}}(\cdot, o) \le R$. Thus $(1 - \tanh^2 R)\|\bar{x}^{(k)} - \bar{x}^{(\ell)}\|^2 \le 2(\cosh d_{\mathbb{H}}(x^{(k)}, x^{(\ell)}) - 1) \to 0$, so $(x^{(k)})$ converges in $\mathbb{R}^{m + 1}$ to $x^* \in \mathbb{H}^m$ and $d_{\mathbb{H}}(x^{(k)}, x^*) \to 0$.
+
+To prove \texttt{HasHilbertLog (HyperbolicSpace m)}, fix $b \in \mathbb{H}^m$, equip $H_b = T_b \mathbb{H}^m$ with inner product $[\cdot, \cdot]$ and norm $\|v\|_b = \sqrt{[v, v]}$, and set $L_b(b) = 0$ and $L_b(x) = \frac{d_{\mathbb{H}}(x, b)}{\sinh d_{\mathbb{H}}(x, b)}(x + [x, b] b)$ for $x \neq b$. Since $[x + [x, b] b, x + [x, b] b] = [x, b]^2 - 1 = \sinh^2 d_{\mathbb{H}}(x, b)$, we have $\|L_b(x)\|_b = d_{\mathbb{H}}(x, b)$. For the Rauch contraction $\|L_b(x) - L_b(y)\|_b \le d_{\mathbb{H}}(x, y)$, let $r = d_{\mathbb{H}}(x, b)$ and $s = d_{\mathbb{H}}(y, b)$; equality holds if $r = 0$ or $s = 0$. For $r, s > 0$, set $\tau = [L_b(x), L_b(y)] / (r s) \in [-1, 1]$ and
+
+\[
+\phi(\tau) = \cosh r \cosh s - \tau \sinh r \sinh s - \cosh\sqrt{r^2 + s^2 - 2 r s \tau}, \qquad
+  \tau \in [-1, 1].
+\]
+Then $\phi(-1) = \phi(1) = 0$, and for $\tau \in (-1, 1)$ we have $R(\tau) = \sqrt{r^2 + s^2 - 2 r s \tau} > |r - s| \ge 0$ and $\phi'(\tau) = -\sinh r \sinh s + r s\, \frac{\sinh R(\tau)}{R(\tau)}$. Since $\frac{d}{du}(u \cosh u - \sinh u) = u \sinh u > 0$ for $u > 0$, the ratio $u \mapsto \frac{\sinh u}{u}$ is strictly increasing on $(0, \infty)$; as $R(\tau)$ is strictly decreasing in $\tau$, $\phi'(\tau)$ is strictly decreasing on $(-1, 1)$. By the mean value theorem, $\phi(\tau) \ge 0$ for all $\tau \in [-1, 1]$, giving $\cosh d_{\mathbb{H}}(x, y) \ge \cosh \|L_b(x) - L_b(y)\|_b$ and hence $\|L_b(x) - L_b(y)\|_b \le d_{\mathbb{H}}(x, y)$. For the first variation, given $w \in H_b$, define $c(t) = b$ if $w = 0$ and $c(t) = \cosh(t \|w\|_b) b + \sinh(t \|w\|_b) (w / \|w\|_b) \in \mathbb{H}^m$ if $w \neq 0$. At $x = b$, $d_{\mathbb{H}}(b, c(t))^2 = t^2 \|w\|_b^2$ has derivative $0 = -2 [L_b(b), w]$ at $t = 0$; at $x \neq b$ with $r = d_{\mathbb{H}}(x, b) > 0$, $u(t) = -[x, c(t)]$ satisfies $u(0) = \cosh r > 1$ and $u'(0) = -[x + [x, b] b, w]$, so $\frac{d}{dt}\big|_{t = 0} \mathrm{arccosh}(u(t))^2 = \frac{2 r}{\sinh r} u'(0) = -2 [L_b(x), w]$.
+
+Finally, for $x, y \in \mathbb{H}^m$ with $D = d_{\mathbb{H}}(x, y) > 0$, the geodesic $\gamma(t) = \cosh(t D) x + \sinh(t D)\, \frac{y - (\cosh D) x}{\sinh D}$ satisfies $\gamma(0) = x$, $\gamma(1) = y$, and $(1 - t) L_{\gamma(t)}(x) + t L_{\gamma(t)}(y) = 0$ with $\|L_{\gamma(t)}(x)\| = t D$ and $\|L_{\gamma(t)}(y)\| = (1 - t) D$ for all $t \in [0, 1]$; combining (5.1) at basepoint $\gamma(t)$ for $(z, x)$ and $(z, y)$ with weights $1 - t$ and $t$ proves (2.1), so $\mathbb{H}^m$ is $\mathrm{CAT}(0)$, and Theorem 1.6(1) applies.
+\end{proof}
+
+\section{\texorpdfstring{Complete $\mathbb{R}$-Trees and Metric $\ell_2$-Products}{Complete R-Trees and Metric l2-Products}}
+
+\subsection{\texorpdfstring{Dimension- and branching-independent Bessel inequality on complete $\mathbb{R}$-trees}{Dimension- and branching-independent Bessel inequality on complete R-trees}}
+
+\begin{proof}[Proof of Theorem 1.7(1) (\leandecl{rtree\_bessel})]
+Let $(X, d_X)$ be a nonempty complete $\mathbb{R}$-tree (satisfying \texttt{IsCAT0 X} and Gromov's four-point inequality \cite{BH99}), let $n \ge 1$, and let $f : \{-1, 1\}^n \to X$. Set $b = b(f)$ and introduce the Gromov product $(x \mid y)_b = \frac{1}{2}(d_X(x, b) + d_X(y, b) - d_X(x, y)) \ge 0$. The four-point inequality at basepoint $b$ gives the ultrametric law $(x \mid z)_b \ge \min\{(x \mid y)_b, (y \mid z)_b\}$, so $(x \mid y)_b > 0$ is an equivalence relation $\sim_b$ on $X \setminus \{b\}$ partitioning it into open branches.
+
+\textbf{Claim 6.1 (Branch-excess inequality).} \emph{Let $S \subseteq \{-1, 1\}^n$ be nonempty with $p = b(f|_S) \neq b$ and $\delta = d_X(p, b) > 0$. Setting $w_p(z) = d_X(z, b)$ if $(z \mid p)_b > 0$ and $0$ otherwise, one has $\sum_{x \in S} (2 w_p(f(x)) - d_X(f(x), b)) \ge |S|\, \delta$.}
+
+\emph{Proof of Claim 6.1.} Let $\gamma$ join $p = \gamma(0)$ to $b = \gamma(1)$ as in (2.1), so for $t \in (0, 1)$, $q_t = \gamma(t)$ obeys $d_X(p, q_t) = t \delta$, $d_X(q_t, b) = (1 - t)\delta$, and $(p \mid q_t)_b = (1 - t)\delta$. For each $z \in X$: if $(z \mid p)_b = 0$, then $d_X(z, p) = d_X(z, b) + \delta$ and $d_X(z, q_t) \le d_X(z, b) + (1 - t)\delta$, giving $\limsup_{t \downarrow 0} (2 t \delta)^{-1}(d_X(z, q_t)^2 - d_X(z, p)^2) \le -(d_X(z, b) + \delta)$; if $0 < g := (z \mid p)_b < \delta$, then for $0 < t < 1 - g / \delta$ ultrametricity gives $(z \mid q_t)_b = g$ and $d_X(z, q_t) = d_X(z, p) - t \delta$, giving limit $-(d_X(z, b) + \delta - 2 g) \le d_X(z, b) - \delta$ (as $g \le d_X(z, b)$); if $(z \mid p)_b = \delta$, then $d_X(z, p) = d_X(z, b) - \delta$ and $d_X(z, q_t) \le d_X(z, p) + t \delta$, giving upper limit $\le d_X(z, b) - \delta$. Summing $\sum_{x \in S} (d_X(f(x), q_t)^2 - d_X(f(x), p)^2) \ge 0$, dividing by $2 t \delta > 0$, and sending $t \downarrow 0$ prove Claim 6.1. $\diamond$
+
+Let $\mathcal{B}$ be the finite collection of $\sim_b$-branches intersecting $f(\{-1, 1\}^n) \setminus \{b\}$. For each $B \in \mathcal{B}$, define $r_B(x) = d_X(f(x), b)\, \mathbf{1}_{f(x) \in B}$, and set $R(x) = d_X(f(x), b) = \sum_{B \in \mathcal{B}} r_B(x)$. By disjointness of supports, $V(f) = \mathbb{E}[R^2] = \sum_{B \in \mathcal{B}} \mathbb{E}[r_B^2]$ under the uniform measure on $\{-1, 1\}^n$. Write $\mu_B = \mathbb{E}[r_B]$, $\mu = \mathbb{E}[R] = \sum_B \mu_B$, $\widehat{r}_B(A) = \mathbb{E}[W_A r_B]$, and $\widehat{R}(A) = \mathbb{E}[W_A R]$. Varying $b = b(f)$ slightly along the segment from $b$ to a point of $B$ yields $2 \mu_B \le \mu$, so $g_B := \mu - 2 \mu_B \ge 0$ for every $B \in \mathcal{B}$.
+
+For each nonempty $A \subseteq [n]$ and $\sigma \in \{+, -\}$, put $p_{A, \sigma} = b(f|_{A_\sigma})$ and $\delta_{A, \sigma} = d_X(p_{A, \sigma}, b)$. If $\delta_{A, \sigma} > 0$, Claim 6.1 shows that the branch $B_\sigma = B(A, \sigma)$ of $p_{A, \sigma}$ lies in $\mathcal{B}$ and obeys
+
+\begin{equation}
+0 < \delta_{A, \sigma}
+  \le \sigma\bigl(2 \widehat{r}_{B_\sigma}(A) - \widehat{R}(A)\bigr) - g_{B_\sigma}
+  \le \sigma\bigl(2 \widehat{r}_{B_\sigma}(A) - \widehat{R}(A)\bigr). \tag{6.1}
+\end{equation}
+Because $g_B \ge 0$, if both $\delta_{A, +} > 0$ and $\delta_{A, -} > 0$, then $B_+ \neq B_-$.
+
+For $H(f)$, applying $(2 u - v)^2 \le 4(1 + \lambda) u^2 + (1 + \lambda^{-1}) v^2$ with $\lambda = 1 / \sqrt{2}$ to (6.1) for each active sign $\sigma$ (using $B_+ \neq B_-$ when both are active) gives
+
+\[
+\frac{1}{2}\bigl(\delta_{A, +}^2 + \delta_{A, -}^2\bigr)
+  \le (2 + \sqrt{2}) \sum_{B \in \mathcal{B}} \widehat{r}_B(A)^2
+    + (1 + \sqrt{2})\, \widehat{R}(A)^2.
+\]
+Summing over nonempty $A \subseteq [n]$ and applying real Parseval ($\sum_B \sum_{A \neq \emptyset} \widehat{r}_B(A)^2 = V(f) - \sum_B \mu_B^2 \le V(f)$ and $\sum_{A \neq \emptyset} \widehat{R}(A)^2 = V(f) - \mu^2 \le V(f)$) yields $H(f) \le (3 + 2\sqrt{2})\, V(f)$.
+
+For the sharper constant $\frac{5}{2}$ on $P(f)$, consider each nonempty $A \subseteq [n]$: - If $\delta_{A, +} > 0$ and $\delta_{A, -} > 0$, then $B_+ \neq B_-$ and adding (6.1) for $\sigma = +$ and $\sigma = -$ cancels $\widehat{R}(A)$ identically: $\delta_{A, +} + \delta_{A, -} \le 2(\widehat{r}_{B_+}(A) - \widehat{r}_{B_-}(A))$, whence $\|\widehat{f}(A)\|^2 \le \frac{1}{4}(\delta_{A, +} + \delta_{A, -})^2 \le 2(\widehat{r}_{B_+}(A)^2 + \widehat{r}_{B_-}(A)^2) \le 2 \sum_{B \in \mathcal{B}} \widehat{r}_B(A)^2$. - If only one sign $\sigma \in \{+, -\}$ has $\delta_{A, \sigma} > 0$, then $\|\widehat{f}(A)\|^2 = \frac{1}{4} \delta_{A, \sigma}^2 \le \frac{1}{4}(2 \widehat{r}_{B_\sigma}(A) - \widehat{R}(A))^2 \le 2 \widehat{r}_{B_\sigma}(A)^2 + \frac{1}{2} \widehat{R}(A)^2$. - If $\delta_{A, +} = \delta_{A, -} = 0$, then $\|\widehat{f}(A)\|^2 = 0$.
+
+Hence $\|\widehat{f}(A)\|^2 \le 2 \sum_{B \in \mathcal{B}} \widehat{r}_B(A)^2 + \frac{1}{2} \widehat{R}(A)^2$ for every nonempty $A \subseteq [n]$. Summing over nonempty $A$ yields $P(f) \le \frac{5}{2} V(f)$, and Theorem 1.5(2) implies $E_{\mathrm{Four}}(f) \le n^2 P(f) \le \frac{5}{2} n^2 V(f) \le \frac{5}{2} n^2 E_\Delta(f)$.
+\end{proof}
+
+\subsection{\texorpdfstring{Pythagorean stability under metric $\ell_2$-products}{Pythagorean stability under metric l2-products}}
+
+\begin{proof}[Proof of Theorem 1.7(2) (\leandecl{l2Prod\_cat0\_and\_bessel})]
+For metric spaces $X, Y$, equip $X \times_2 Y$ (\texttt{L2Prod X Y}) with $d((x_1, y_1), (x_2, y_2)) = \sqrt{d_X(x_1, x_2)^2 + d_Y(y_1, y_2)^2}$. Positivity, symmetry, definiteness, the triangle inequality (via Minkowski in $\mathbb{R}^2$), and completeness follow coordinatewise, and if $\gamma_X$, $\gamma_Y$ satisfy (2.1) in $X, Y$, adding (2.1) for $t \mapsto (\gamma_X(t), \gamma_Y(t))$ gives \texttt{IsCAT0 (L2Prod X Y)}. Because $d((x_1, y_1), (x_2, y_2))^2 = d_X(x_1, x_2)^2 + d_Y(y_1, y_2)^2$, for any nonempty finite family $g = (g_1, g_2) : I \to X \times_2 Y$ we have $b(g) = (b(g_1), b(g_2))$. Hence for every $f = (f_1, f_2) : \{-1, 1\}^n \to X \times_2 Y$, each functional $\mathcal{E} \in \{V, P, H, P_+, E_{\mathrm{Four}}, E_\Delta\}$ splits additively as $\mathcal{E}(f) = \mathcal{E}(f_1) + \mathcal{E}(f_2)$, so any inequality $\mathcal{E}(f_i) \le C\, V(f_i)$ ($i = 1, 2$) adds directly to $\mathcal{E}(f) \le C\, V(f)$.
+\end{proof}
+
+\section{\texorpdfstring{Spectral Collapse, Desarguesian Spreads, and the Tripod Threshold $n = 4$}{Spectral Collapse, Desarguesian Spreads, and the Tripod Threshold n = 4}}
+
+\subsection{Metric star-trees and their exact empirical barycenters}
+
+For any index type $I$, define the metric star-tree $T_I$ (\texttt{StarTree I}) as the subset of $\mathrm{Option}(I) \times \mathbb{R}$ consisting of the origin $o = (\mathrm{none}, 0)$ and ray points $(r, t) = (\mathrm{some}\, r, t)$ with $r \in I$ and $t > 0$, equipped with
+
+\[
+d(o, (r, t)) = t, \qquad
+  d\bigl((r_1, t_1), (r_2, t_2)\bigr) = \begin{cases}
+    |t_1 - t_2| & \text{if } r_1 = r_2, \\
+    t_1 + t_2 & \text{if } r_1 \neq r_2. \end{cases}
+\]
+Write $T_k = T_{[k]}$ for $k \in \mathbb{N}$ (so $T_3$ is the three-ray tripod and $T_4$ is the four-ray star-tree).
+
+\begin{lemma}[Geometry and barycenters of $T_I$]
+For every type $I$, $T_I$ is a nonempty complete $\mathbb{R}$-tree. Moreover, for any finite nonempty family $g : J \to T_I$, setting $S_r(g) = \sum_{j : g(j) = (r, t_j)} t_j$ and $S_{\mathrm{tot}}(g) = \sum_{j \in J} d(g(j), o)$:
+\begin{enumerate}
+\item If $2 S_r(g) \le S_{\mathrm{tot}}(g)$ for all $r \in I$, then $b(g) = o$.
+\item If $2 S_{r_0}(g) > S_{\mathrm{tot}}(g)$ for some (necessarily unique) $r_0 \in I$, then $b(g) = \bigl(r_0,\, \frac{2 S_{r_0}(g) - S_{\mathrm{tot}}(g)}{|J|}\bigr)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The metric axioms and Gromov four-point inequality follow by finite case analysis on ray labels. If $(p^{(k)})$ is Cauchy in $T_I$, its radii $t^{(k)} = d(p^{(k)}, o)$ converge to some $t \ge 0$; if $t = 0$, then $p^{(k)} \to o$, while if $t > 0$, then $t^{(k)} > t / 2$ for large $k$ and $d(p^{(k)}, p^{(\ell)}) < t$ forces a single constant ray $r$, giving $p^{(k)} \to (r, t)$. Joining two points on the same ray by linear interpolation and two points on distinct rays by the constant-speed piecewise-linear path through $o$ yields $d(x, \gamma(s)) = s\, d(x, y)$ and $d(y, \gamma(s)) = (1 - s)\, d(x, y)$ for all $s \in [0, 1]$; combined with the four-point condition, this gives (2.1), proving \leandecl{starTree\_isRTree}. Finally, for any $q = (r, u)$ with $u > 0$,
+
+\begin{equation}
+\sum_{j \in J} d(g(j), q)^2 - \sum_{j \in J} d(g(j), o)^2
+  = |J|\, u^2 - 2\bigl(2 S_r(g) - S_{\mathrm{tot}}(g)\bigr) u, \tag{7.1}
+\end{equation}
+since $(t_j - u)^2 - t_j^2 = u^2 - 2 t_j u$ on ray $r$ and $(t_j + u)^2 - t_j^2 = u^2 + 2 t_j u$ off ray $r$. In case (1), (7.1) is strictly positive for all $u > 0$, so $b(g) = o$. In case (2), (7.1) is strictly positive for all $r \neq r_0$ (as $S_r(g) + S_{r_0}(g) \le S_{\mathrm{tot}}(g)$ forces $2 S_r(g) < S_{\mathrm{tot}}(g)$) and achieves its unique minimum on ray $r_0$ at $u_* = (2 S_{r_0}(g) - S_{\mathrm{tot}}(g)) / |J| > 0$.
+\end{proof}
+
+\subsection{\texorpdfstring{Four-ray collapse for all $n \ge 2$}{Four-ray collapse for all n >= 2}}
+
+\begin{proof}[Proof of Theorem 1.8(1) (\leandecl{starTree\_four\_spectral\_collapse})]
+Let $n \ge 2$ and let $p(x) = W_{[n]}(x) \in \{\pm 1\}$ denote the full parity of $x \in \{-1, 1\}^n$. Define the ray assignment $\rho : \{-1, 1\}^n \to [4]$ and unit-radius map $f(x) = (\rho(x), 1) \in T_4$ by
+
+\[
+\rho(x) = \begin{cases}
+  0 & \text{if } p(x) = +1 \text{ and } x_0 = +1, \\
+  1 & \text{if } p(x) = +1 \text{ and } x_0 = -1, \\
+  2 & \text{if } p(x) = -1 \text{ and } x_1 = +1, \\
+  3 & \text{if } p(x) = -1 \text{ and } x_1 = -1.
+\end{cases}
+\]
+For each ray $r \in [4]$, there exist $j_r \in \{0, 1\}$ and signs $\varepsilon_r, \eta_r \in \{\pm 1\}$ such that
+
+\begin{equation}
+\mathbf{1}_{\rho(x) = r} = \frac{1}{4}\bigl(1 + \varepsilon_r W_{[n]}(x)\bigr)
+  \bigl(1 + \eta_r W_{\{j_r\}}(x)\bigr)
+  = \frac{1}{4}\Bigl(1 + \varepsilon_r W_{[n]}(x) + \eta_r W_{\{j_r\}}(x)
+    + \varepsilon_r \eta_r W_{[n] \setminus \{j_r\}}(x)\Bigr). \tag{7.2}
+\end{equation}
+Since $n \ge 2$, the three sets $[n]$, $\{j_r\}$, and $[n] \setminus \{j_r\}$ are nonempty and pairwise distinct. Integrating (7.2) over $\{-1, 1\}^n$ gives $S_r(f) = 2^{n - 2}$ for each $r \in [4]$, so $2 S_r(f) = 2^{n - 1} \le 2^n = S_{\mathrm{tot}}(f)$, $b(f) = o$, and $V(f) = 1$. For any nonempty $A \subseteq [n]$ and sign $\sigma \in \{\pm 1\}$, multiplying (7.2) by $\frac{1}{2}(1 + \sigma W_A(x))$ and summing over $x$ shows that $A$ can match at most one of the three distinct subsets $\{[n], \{j_r\}, [n] \setminus \{j_r\}\}$; hence
+
+\[
+S_r(f|_{A_\sigma}) = |\{x \in A_\sigma : \rho(x) = r\}|
+  \in \bigl\{0,\, 2^{n - 3},\, 2^{n - 2}\bigr\},
+\]
+so $2 S_r(f|_{A_\sigma}) \le 2^{n - 1} = S_{\mathrm{tot}}(f|_{A_\sigma})$ for every $r \in [4]$. By Lemma 7.1(1), $b(f|_{A_+}) = b(f|_{A_-}) = o = b(f)$ for every nonempty $A \subseteq [n]$, so $\|\widehat{f}(A)\|^2 = 0$ and $P(f) = H(f) = P_+(f) = E_{\mathrm{Four}}(f) = 0$.
+
+To compute $E_\Delta(f)$, fix $x \in \{-1, 1\}^n$. Every neighbor $x \oplus e_j$ ($j \in [n]$) has opposite parity $p(x \oplus e_j) = -p(x)$: if $p(x) = +1$, then $n - 1$ neighbors (all $j \neq 1$) share coordinate $x_1$ and land on the same ray $r_* \in \{2, 3\}$, while the single neighbor $j = 1$ lands on the other ray in $\{2, 3\}$; symmetrically, if $p(x) = -1$, then $n - 1$ neighbors (all $j \neq 0$) share coordinate $x_0$ and land on one ray $r_* \in \{0, 1\}$, while $j = 0$ lands on the other. In either case $r_* \neq \rho(x)$, $S_{\mathrm{tot}} = n$, and $2 S_{r_*} = 2n - 2$: for $n = 2$, $2 S_{r_*} = 2 \le 2$ gives $m_f(x) = o$ and $n\, d(f(x), m_f(x)) = 2 = 2n - 2$; for $n \ge 3$, Lemma 7.1(2) gives $m_f(x) = (r_*, \frac{n - 2}{n})$ and $n\, d(f(x), m_f(x)) = n(1 + \frac{n - 2}{n}) = 2n - 2$. Averaging over $x$ yields $E_\Delta(f) = (2n - 2)^2 \ge n^2$ for all $n \ge 2$.
+\end{proof}
+
+\subsection{The Desarguesian spread lemma and injective spectral collapse}
+
+To achieve complete spectral collapse on the fixed three-ray tripod $T_3$ -- both with minimum dimension $n = 4$ and with strict injectivity for $n \ge 6$ -- we partition $\mathbb{F}_2^{2k} \setminus \{0\}$ into the $2^k + 1$ punctured $k$-dimensional subspaces of a Desarguesian spread.
+
+\begin{lemma}[Desarguesian spread half-cube bound]
+Let $k \in \{2, 3\}$ and identify $\{-1, 1\}^k$ with $\mathbb{F}_2^k$ (so $W_A(z) = (-1)^{\langle a_A, z \rangle}$ is a nontrivial additive character for each nonempty $A \subseteq [2k]$). Endow $\mathbb{F}_2^k$ with the field multiplication of $\mathbb{F}_{2^k}$, and decompose $\mathbb{F}_2^{2k} \setminus \{0\}$ into the $2^k + 1$ pairwise disjoint punctured $k$-planes $P_\infty^* = \{(0, v) : v \neq 0\}$ and $P_m^* = \{(u, m u) : u \neq 0\}$ ($m \in \mathbb{F}_{2^k}$). Let $\kappa : \{\infty\} \cup \mathbb{F}_{2^k} \to [3]$ satisfy $\kappa(\infty) = 2$ and $|\kappa^{-1}(r)| \le M_{k, r}$, where $(M_{2, 0}, M_{2, 1}, M_{2, 2}) = (2, 2, 1)$ and $(M_{3, 0}, M_{3, 1}, M_{3, 2}) = (3, 3, 3)$. Color $\mathbb{F}_2^{2k}$ by $\mathrm{col}(0) = 2$ and $\mathrm{col}(z) = \kappa(p)$ for $z \in P_p^*$. Then for every nonempty $A \subseteq [2k]$ and every $r \in [3]$,
+\begin{equation}
+\bigl|\{z \in A_+ : \mathrm{col}(z) = r\}\bigr| \le B_k \qquad \text{and} \qquad
+  \bigl|\{z \in A_- : \mathrm{col}(z) = r\}\bigr| \le B_k,
+  \qquad B_2 = 4,\quad B_3 = 14. \tag{7.3}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $P_p = P_p^* \cup \{0\}$, a $k$-dimensional $\mathbb{F}_2$-subspace of size $2^k$; for $p \neq q$, regularity of field multiplication in $\mathbb{F}_{2^k}$ implies $P_p \cap P_q = \{0\}$, so $P_p + P_q = \mathbb{F}_2^{2k}$. Let $\chi_A(z) = W_A(z) \in \{\pm 1\}$ be the nontrivial homomorphism associated with $A \neq \emptyset$. For each $p$:
+
+- If $P_p \subseteq \ker \chi_A = A_+$, then $|P_p^* \cap A_+| = 2^k - 1$ and $|P_p^* \cap A_-| = 0$. - Otherwise $\chi_A|_{P_p}$ is surjective onto $\{\pm 1\}$, so $|P_p \cap A_+| = |P_p \cap A_-| = 2^{k - 1}$; removing $0 \in A_+$ yields $|P_p^* \cap A_+| = 2^{k - 1} - 1$ and $|P_p^* \cap A_-| = 2^{k - 1}$.
+
+In particular, at most one index $p \in \{\infty\} \cup \mathbb{F}_{2^k}$ can satisfy $P_p \subseteq A_+$: if $P_p \subseteq A_+$ and $P_q \subseteq A_+$ with $p \neq q$, then $\mathbb{F}_2^{2k} = P_p + P_q \subseteq \ker \chi_A$, contradicting $A \neq \emptyset$. Therefore, summing over $p \in \kappa^{-1}(r)$ (of size $s_r \le M_{k, r}$) and adding $\mathbf{1}_{r = 2}$ for $0 \in A_+$:
+
+\[
+\bigl|\{z \in A_- : \mathrm{col}(z) = r\}\bigr| \le s_r\, 2^{k - 1}, \qquad
+  \bigl|\{z \in A_+ : \mathrm{col}(z) = r\}\bigr|
+  \le s_r (2^{k - 1} - 1) + 2^{k - 1} + \mathbf{1}_{r = 2}
+\]
+(since changing at most one summand from $2^{k - 1} - 1$ to $2^k - 1$ adds $2^{k - 1}$). For $k = 2$ ($2^{k - 1} = 2$), $r \in \{0, 1\}$ gives $s_r \le 2$, so $|A_- \cap \mathrm{col}^{-1}(r)| \le 4$ and $|A_+ \cap \mathrm{col}^{-1}(r)| \le 2 \cdot 1 + 2 = 4$; $r = 2$ gives $s_2 \le 1$, so $|A_- \cap \mathrm{col}^{-1}(2)| \le 2 \le 4$ and $|A_+ \cap \mathrm{col}^{-1}(2)| \le 1 + 2 + 1 = 4$. For $k = 3$ ($2^{k - 1} = 4$), $s_r \le 3$ gives $|A_- \cap \mathrm{col}^{-1}(r)| \le 12 \le 14$ and $|A_+ \cap \mathrm{col}^{-1}(r)| \le 3 \cdot 3 + 4 + \mathbf{1}_{r = 2} \le 14$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.8(2) (\leandecl{injective\_spectral\_collapse})]
+First let $n \ge 2$ and define $f : \{-1, 1\}^n \to T_{\{-1, 1\}^n}$ by $f(x) = (x, 1)$. Then $f$ is manifestly injective, so $b(f(S)) = b(f|_S)$ for every nonempty $S \subseteq \{-1, 1\}^n$. For every subset $S$ with $|S| \ge 2$ and every ray $r$, $S_r(f|_S) = \mathbf{1}_{r \in S} \le 1$, so $2 S_r(f|_S) \le 2 \le |S| = S_{\mathrm{tot}}(f|_S)$ and $b(f|_S) = o$ by Lemma 7.1(1). Since $n \ge 2$, we have $2^n \ge 4$, $|A_\pm| = 2^{n - 1} \ge 2$ for every nonempty $A$, and $|\{x \oplus e_j : j \in [n]\}| = n \ge 2$ for every $x$. Thus $b(f) = b(f|_{A_+}) = b(f|_{A_-}) = m_f(x) = o$, giving $V(f) = 1$, $E_\Delta(f) = n^2$, and $P(f) = H(f) = P_+(f) = E_{\mathrm{Four}}(f) = 0$.
+
+Now let $n \ge 6$. Realize $\mathbb{F}_8 = \mathbb{F}_2[t] / (t^3 + t + 1)$ on $\mathbb{F}_2^3$: for $m = (m_0, m_1, m_2)$ and $u = (u_0, u_1, u_2)$, with $c_0 = m_0 u_0$, $c_1 = m_0 u_1 + m_1 u_0$, $c_2 = m_0 u_2 + m_1 u_1 + m_2 u_0$, $c_3 = m_1 u_2 + m_2 u_1$, $c_4 = m_2 u_2$ in $\mathbb{F}_2$, the product is $(c_0 + c_3,\, c_1 + c_3 + c_4,\, c_2 + c_4)$ (since $t^3 = t + 1$ and $t^4 = t^2 + t$). Since $t^3 + t + 1$ has no root in $\mathbb{F}_2$, it is irreducible, so $m u = 0$ implies $m = 0$ or $u = 0$. Ordering $\mathbb{F}_8$ by $\mathrm{enc}_3(m) = m_0 + 2 m_1 + 4 m_2 \in \{0, \dots, 7\}$, set $\kappa(\infty) = 2$ and $\kappa(m) = 0$ for $\mathrm{enc}_3(m) < 3$, $\kappa(m) = 1$ for $3 \le \mathrm{enc}_3(m) < 6$, and $\kappa(m) = 2$ for $6 \le \mathrm{enc}_3(m) < 8$, so $|\kappa^{-1}(r)| = 3$ for all $r \in [3]$. Lemma 7.2 at $k = 3$ produces $\mathrm{col}_6 : \{-1, 1\}^6 \to [3]$ with $|A_\sigma \cap \mathrm{col}_6^{-1}(r)| \le 14$ for all nonempty $A \subseteq [6]$, $\sigma \in \{\pm 1\}$, and $r \in [3]$; adding $A_+$ and $A_-$ for $A = \{0\}$ also gives $|\mathrm{col}_6^{-1}(r)| \le 28$ for all $r \in [3]$. Note $\frac{14}{32} = \frac{28}{64} = \frac{7}{16} < \frac{1}{2}$, leaving a strict uniform slack of $\frac{1}{16}$.
+
+Lift $\mathrm{col}_6$ to $\mathrm{col}_n : \{-1, 1\}^n \to [3]$ via the first six coordinates, and perturb the radii injectively by setting
+
+\[
+\mathrm{rad}(x) = 1 + \frac{\mathrm{enc}_n(x)}{8 \cdot 2^n} \in \Bigl[1,\, \frac{9}{8}\Bigr),
+  \qquad f(x) = \bigl(\mathrm{col}_n(x),\, \mathrm{rad}(x)\bigr) \in T_3,
+\]
+where $\mathrm{enc}_n(x) = \sum_{i = 0}^{n - 1} 2^i\, \mathbf{1}_{x_i = -1} \in \{0, \dots, 2^n - 1\}$. Since $\mathrm{enc}_n$ is injective, $f$ is strictly injective (as radial distances alone distinguish all $2^n$ vertices), and hence $b(f(S)) = b(f|_S)$ for all nonempty $S$. Under $\{-1, 1\}^n \cong \{-1, 1\}^6 \times \{-1, 1\}^{n - 6}$, for $S = \{-1, 1\}^n$ and for every half-cube $S = A_\sigma$ ($A \subseteq [n]$ nonempty, splitting $A = A_0 \sqcup A_1$ into its first six and last $n - 6$ coordinates), every ray $r \in [3]$ obeys $|S \cap \mathrm{col}_n^{-1}(r)| \le \frac{7}{16} |S|$ (using $|\mathrm{col}_6^{-1}(r)| \le 28 = \frac{7}{16} \cdot 64$ when $A_1 \neq \emptyset$ or $S = \{-1, 1\}^n$, and $|(A_0)_\sigma \cap \mathrm{col}_6^{-1}(r)| \le 14 = \frac{7}{16} \cdot 32$ when $A_1 = \emptyset$). Setting $S_r = S \cap \mathrm{col}_n^{-1}(r)$ and $S_r^c = S \setminus S_r$, the radius bounds $1 \le \mathrm{rad}(x) \le \frac{9}{8}$ imply
+
+\begin{align*}
+2 \sum_{x \in S_r} \mathrm{rad}(x) - \sum_{x \in S} \mathrm{rad}(x)
+  &= \sum_{x \in S_r} \mathrm{rad}(x) - \sum_{x \in S_r^c} \mathrm{rad}(x)
+  \le \frac{9}{8}\, |S_r| - \bigl(|S| - |S_r|\bigr) \\
+  &= \frac{17}{8}\, |S_r| - |S|
+  \le \Bigl(\frac{17}{8} \cdot \frac{7}{16} - 1\Bigr) |S|
+  = -\frac{9}{128}\, |S| \le 0.
+\end{align*}
+By Lemma 7.1(1), $b(f) = b(f|_{A_+}) = b(f|_{A_-}) = o$ for all nonempty $A \subseteq [n]$, so $P(f) = H(f) = P_+(f) = E_{\mathrm{Four}}(f) = 0$, $V(f) = 2^{-n} \sum_x \mathrm{rad}(x)^2 \ge 1$, and $E_\Delta(f) \ge V(f) \ge 1 > 0$ by Theorem 1.5(2) (or Theorem 1.5(1)).
+\end{proof}
+
+\subsection{\texorpdfstring{Exact dimension threshold $n = 4$ on the fixed tripod $T_3$}{Exact dimension threshold n = 4 on the fixed tripod T 3}}
+
+\begin{proof}[Proof of Theorem 1.8(3) (\leandecl{tripod\_spectral\_collapse\_threshold})]
+If $f$ is constant, then every subset barycenter equals that constant and $P(f) = E_{\mathrm{Four}}(f) = 0$; moreover $P(f) = 0 \iff E_{\mathrm{Four}}(f) = 0$ because $|A|^2 \ge 1$ for every nonempty $A$. For the converse when $1 \le n \le 3$, note that for $n \in \{1, 2\}$ we lift any $f : \{-1, 1\}^n \to T_3$ to $\tilde{f} : \{-1, 1\}^3 \to T_3$ by projection onto the first $n$ coordinates; Lemma 2.2 yields $P(\tilde{f}) = P(f)$, so it suffices to prove that every $g : \{-1, 1\}^3 \to T_3$ with $P(g) = 0$ is constant.
+
+Let $g : \{-1, 1\}^3 \to T_3$ satisfy $P(g) = 0$, so $b(g|_{A_+}) = b(g|_{A_-})$ for all seven nonempty subsets $A \subseteq [3]$. For each $r \in [3]$ and $x \in \{-1, 1\}^3$, let $w_r(x) = d(g(x), o)\, \mathbf{1}_{g(x) \text{ on ray } r} \ge 0$, $\rho(x) = d(g(x), o) = w_0(x) + w_1(x) + w_2(x)$, and $\phi_r(x) = 2 w_r(x) - \rho(x)$. Write $U_r = \{x \in \{-1, 1\}^3 : w_r(x) > 0\}$, $D_r = \sum_{x \in \{-1, 1\}^3} w_r(x)$, and $D = \sum_x \rho(x) = D_0 + D_1 + D_2$.
+
+- \emph{Case 1}: For some nonempty $A_0 \subseteq [3]$, $b(g|_{(A_0)_+}) = b(g|_{(A_0)_-}) = (r_0, u)$ with $u > 0$. By Lemma 7.1(2), $2 S_{r_0}(g|_{(A_0)_\pm}) - S_{\mathrm{tot}}(g|_{(A_0)_\pm}) = 4 u > 0$, so summing over $(A_0)_+$ and $(A_0)_-$ yields $\sum_x \phi_{r_0}(x) = 8 u > 0$. Then for every nonempty $A \subseteq [3]$, $\sum_{x \in A_+} \phi_{r_0}(x) + \sum_{x \in A_-} \phi_{r_0}(x) = 8 u > 0$, so at least one of $b(g|_{A_+}), b(g|_{A_-})$ lies on ray $r_0$ at positive radius; since $b(g|_{A_+}) = b(g|_{A_-})$, both do, with equal radii, forcing $\sum_x W_A(x) \phi_{r_0}(x) = \sum_{x \in A_+} \phi_{r_0}(x) - \sum_{x \in A_-} \phi_{r_0}(x) = 0$ for all seven nonempty $A \subseteq [3]$. By real Walsh Parseval, $\phi_{r_0}(x) \equiv u > 0$ for all $x \in \{-1, 1\}^3$. For every $x$, $\phi_{r_0}(x) > 0$ implies $g(x)$ lies on ray $r_0$ with radius $\phi_{r_0}(x) = u$, so $g(x) \equiv (r_0, u)$ is constant.
+
+- \emph{Case 2}: $b(g|_{A_+}) = b(g|_{A_-}) = o$ for all seven nonempty $A \subseteq [3]$. By Lemma 7.1(1), for every $r \in [3]$, every nonempty $A \subseteq [3]$, and both $\sigma \in \{\pm 1\}$,
+
+\begin{equation}
+2 \sum_{x \in A_\sigma} w_r(x) \le \sum_{x \in A_\sigma} \rho(x). \tag{7.4}
+\end{equation}
+Assume for contradiction that $D > 0$. Write $k_r = |U_r| \in \{0, \dots, 8\}$; since $U_0, U_1, U_2$ are pairwise disjoint subsets of $\{-1, 1\}^3$, we have $k_0 + k_1 + k_2 \le 8$. We claim:
+
+- If $k_r = 0$, then $D_r = 0$. - If $k_r = 1$, say $U_r = \{u\}$, then summing $2 w_r(z) - \rho(z) \le 0$ from (7.4) over the seven half-cubes $A_{\sigma_A}$ containing $u$ ($\sigma_A = W_A(u)$ for each nonempty $A \subseteq [3]$) covers $u$ seven times and each $z \neq u$ three times (since $\sum_{A \neq \emptyset} \frac{1 + W_A(u) W_A(z)}{2} = 4 \mathbf{1}_{z = u} + 3 \mathbf{1}_{z \neq u}$), giving $7 w_r(u) \le 3(D - D_r)$ and hence $D_r \le \frac{3}{10} D$. - If $k_r \ge 2$, then for every $2$-subset $\{u, v\} \subseteq U_r$ there are exactly three nonempty $A \subseteq [3]$ with $W_A(u) = W_A(v)$; summing $2 w_r(z) - \rho(z) \le 0$ over the three corresponding half-cubes $A_{W_A(u)}$ covers $\{u, v\}$ three times and every $z \notin \{u, v\}$ once, giving $3(w_r(u) + w_r(v)) + \sum_{q \in U_r \setminus \{u, v\}} w_r(q) \le D - D_r$, i.e., $2(w_r(u) + w_r(v)) \le D - 2 D_r$. Summing over all $\binom{k_r}{2}$ pairs $\{u, v\} \subseteq U_r$ and dividing by $k_r - 1 > 0$ gives $2 D_r \le \frac{k_r}{2}(D - 2 D_r)$, so
+
+\begin{equation}
+D_r \le \frac{k_r}{2 (k_r + 2)}\, D \qquad (\forall k_r \ge 2). \tag{7.5}
+\end{equation}
+- In addition, adding (7.4) over $A_+$ and $A_-$ gives $D_r \le \frac{1}{2} D$ for every $k_r$.
+
+Thus $D_r / D$ is bounded above by $c(k_r)$, where $c(0) = 0$, $c(1) = \frac{3}{10}$, $c(2) = \frac{1}{4}$, $c(3) = \frac{3}{10}$, $c(4) = \frac{1}{3}$, $c(5) = \frac{5}{14}$, $c(6) = \frac{3}{8}$, $c(7) = \frac{7}{18}$, and $c(8) = \frac{2}{5}$. For every triple $(k_0, k_1, k_2)$ with $k_0 + k_1 + k_2 \le 8$, one has $c(k_0) + c(k_1) + c(k_2) \le \frac{39}{40} < 1$ (attained at permutations of $(6, 1, 1)$: $\frac{3}{8} + \frac{3}{10} + \frac{3}{10} = \frac{39}{40}$; all other cases satisfy $k_0 \ge 7 \implies \le \frac{2}{5} + \frac{3}{10} = \frac{7}{10}$, $k_0 = 6$ with $k_1 = 2 \implies \frac{3}{8} + \frac{1}{4} = \frac{5}{8}$, $k_0 = 5 \implies \le \frac{5}{14} + \frac{3}{5} = \frac{67}{70}$, $k_0 = 4 \implies \le \frac{1}{3} + \frac{3}{5} = \frac{14}{15}$, and $k_0 \le 3 \implies \le \frac{9}{10}$). Therefore $D = D_0 + D_1 + D_2 \le \frac{39}{40} D < D$, contradicting $D > 0$. Hence $D = 0$ and $g(x) \equiv o$ is constant.
+
+Finally, let $n \ge 4$. Realize $\mathbb{F}_4 = \mathbb{F}_2[t] / (t^2 + t + 1)$ on $\mathbb{F}_2^2$ by $(m_0, m_1)(u_0, u_1) = (m_0 u_0 + m_1 u_1,\, m_0 u_1 + m_1 u_0 + m_1 u_1)$ (irreducible since $t^2 + t + 1$ has no root in $\mathbb{F}_2$), and partition the five slopes $\{\infty\} \cup \mathbb{F}_4$ via $\kappa(\infty) = 2$ and $\kappa(m_0, m_1) = 0$ if $m_1 = 0$, $1$ if $m_1 = 1$, giving cardinalities $(2, 2, 1)$. Lemma 7.2 at $k = 2$ yields $\mathrm{col}_4 : \{-1, 1\}^4 \to [3]$ with $|A_\sigma \cap \mathrm{col}_4^{-1}(r)| \le 4$ for every nonempty $A \subseteq [4]$, $\sigma \in \{\pm 1\}$, and $r \in [3]$ (and $|\mathrm{col}_4^{-1}(r)| \le 8$, in fact $(6, 6, 4)$). Setting $f_0(z) = (\mathrm{col}_4(z), 1) \in T_3$, Lemma 7.1(1) gives $b(f_0) = b(f_0|_{A_+}) = b(f_0|_{A_-}) = o$ for all $15$ nonempty $A \subseteq [4]$, hence $V(f_0) = 1$ and $P(f_0) = H(f_0) = P_+(f_0) = E_{\mathrm{Four}}(f_0) = 0$ (with exact $E_\Delta(f_0) = \frac{43}{2}$). Projecting $\{-1, 1\}^n \to \{-1, 1\}^4$ onto the first four coordinates and applying Lemma 2.2 gives $f : \{-1, 1\}^n \to T_3$ with $V(f) = 1$, $P(f) = H(f) = P_+(f) = E_{\mathrm{Four}}(f) = 0$, $\|\widehat{f}(A)\|^2 = 0$ for all nonempty $A \subseteq [n]$, and $E_\Delta(f) \ge V(f) = 1 > 0$ by Theorem 1.5(2).
+\end{proof}
+
+\section{\texorpdfstring{Threshold $n = 3$ and $\Omega(\sqrt{n})$ Blowup of the Discrete-Laplacian Ratio}{Threshold n = 3 and Omega(sqrt(n)) Blowup of the Discrete-Laplacian Ratio}}
+
+\subsection{\texorpdfstring{The three-dimensional counterexample on $T_3$}{The three-dimensional counterexample on T 3}}
+
+\begin{proof}[Proof of Theorem 1.9(1) (\leandecl{tripod\_laplacian\_dim\_three\_exceeds})]
+Identify $T_3$'s ray $1$ with the positive half-axis via the signed coordinate $\psi : T_3 \to \mathbb{R}$ sending $(1, t) \mapsto +t$, $o \mapsto 0$, and $(0, t), (2, t) \mapsto -t$. Notice that $2 \mathbf{1}_{p \text{ on ray } 1} d(p, o) - d(p, o) = \psi(p)$, so by Lemma 7.1, for any finite nonempty family $h : J \to T_3$ satisfying $\sum_{j \in J} \psi(h(j)) \ge 0$ (and having zero net dominance on rays $0, 2$ when the sum is $0$), $b(h)$ equals $(1, \frac{1}{|J|} \sum_j \psi(h(j)))$ if the sum is positive and $o$ if it is zero. Define $f : \{0, 1\}^3 \to T_3$ (with $0 \leftrightarrow +1$, $1 \leftrightarrow -1$) and its signed profile $g = \psi \circ f : \{0, 1\}^3 \to \mathbb{R}$ by
+
+\[
+\begin{aligned}
+  f(0, 0, 0) &= o, & f(1, 0, 0) &= o, & f(0, 1, 0) &= (1, 2), & f(1, 1, 0) &= (1, 2), \\
+  f(0, 0, 1) &= (0, 1), & f(1, 0, 1) &= (1, 2), & f(0, 1, 1) &= o, & f(1, 1, 1) &= (2, 1),
+\end{aligned}
+\]
+so $g$ takes values $(0, 0, 2, 2, -1, 2, 0, -1)$. Since $\sum_x g(x) = 4 > 0$, Lemma 7.1(2) gives $b(f) = (1, \frac{1}{2})$, and since $d(f(x), (1, u)) = |g(x) - u|$ for all $x$ and $u > 0$, $V(f) = \frac{1}{8}(3 \cdot \frac{1}{4} + 3 \cdot \frac{9}{4} + 2 \cdot \frac{9}{4}) = \frac{3}{2}$.
+
+Of the $14$ parity half-cubes $A_\sigma$ ($A \subseteq [3]$ nonempty, $\sigma \in \{\pm 1\}$), $13$ satisfy $\sum_{x \in A_\sigma} g(x) \in \{0, 1, 3, 4, 5\} \subseteq [0, \infty)$: specifically, $(\sum_{A_+} g, \sum_{A_-} g)$ equals $(1, 3)$ for $\{0\}$ and $\{1\}$, $(3, 1)$ for $\{0, 2\}$, $(4, 0)$ for $\{2\}$ and $\{0, 1, 2\}$, $(0, 4)$ for $\{0, 1\}$, and $(-1, 5)$ for $\{1, 2\}$. For the $13$ half-cubes with $\sum_{x \in A_\sigma} g(x) \ge 0$, Lemma 7.1 places $b(f|_{A_\sigma})$ on $\mathrm{ray}_1 \cup \{o\}$ at signed coordinate $\frac{1}{4} \sum_{x \in A_\sigma} g(x)$ (since the two $-1$ vertices $(0, 0, 1)$ and $(1, 1, 1)$ sit on distinct rays $0$ and $2$, when the sum is $0$ the ray sums are $(1, 2, 1)$ with total $4$, forcing $b(f|_{A_\sigma}) = o$). For the sole remaining half-cube $\{1, 2\}_+ = \{(0, 0, 0), (1, 0, 0), (0, 1, 1), (1, 1, 1)\}$, the values are $(o, o, o, (2, 1))$, so Lemma 7.1(2) gives $b(f|_{\{1, 2\}_+}) = (2, \frac{1}{4})$, while $b(f|_{\{1, 2\}_-}) = (1, \frac{5}{4})$; because rays $1$ and $2$ meet at $o$, their distance is $\frac{1}{4} + \frac{5}{4} = |\frac{-1}{4} - \frac{5}{4}|$ (and $d((2, \frac{1}{4}), (1, \frac{1}{2})) = \frac{3}{4} = |-\frac{1}{4} - \frac{1}{2}|$). Consequently, every one of the seven nonlinear Walsh coefficients coincides with the scalar Walsh coefficient of $g$:
+
+\[
+\|\widehat{f}(A)\|^2 = \frac{1}{4}\Bigl|\frac{1}{4} \sum_{x \in A_+} g(x)
+  - \frac{1}{4} \sum_{x \in A_-} g(x)\Bigr|^2 = \widehat{g}(A)^2 \qquad
+  (\forall \emptyset \neq A \subseteq [3]).
+\]
+By Theorem 1.3(1) applied to $g : \{0, 1\}^3 \to \mathbb{R}$, we obtain $P(f) = H(f) = P_+(f) = V(g) = \frac{3}{2}$ and $E_{\mathrm{Four}}(f) = \frac{1}{4} E_\Delta(g) = \frac{1}{32} \sum_x (3 g(x) - \sum_{j = 0}^2 g(x \oplus e_j))^2$. Listed in lexicographic order $(0, 0, 0), (0, 0, 1), (0, 1, 0), (0, 1, 1), (1, 0, 0), (1, 0, 1), (1, 1, 0), (1, 1, 1)$, the eight values of $3 g(x) - \sum_j g(x \oplus e_j)$ are $(-1, -5, 4, 0, -4, 8, 5, -7)$, whose squares sum to $1 + 25 + 16 + 0 + 16 + 64 + 25 + 49 = 196$, so $E_{\mathrm{Four}}(f) = \frac{196}{32} = \frac{49}{8}$.
+
+By contrast, for $E_\Delta(f) = \frac{9}{8} \sum_x d(f(x), m_f(x))^2$, at the vertex $x_* = (1, 0, 1)$ where $f(x_*) = (1, 2)$, the three neighbors are $f(0, 0, 1) = (0, 1)$, $f(1, 1, 1) = (2, 1)$, and $f(1, 0, 0) = o$; splitting the two $-1$ values across distinct rays $0$ and $2$ gives ray sums $(1, 0, 1)$ with total $2$, so $2 S_r \le 2$ for all $r \in [3]$, trapping $m_f(x_*) = o$ and giving $9 d(f(x_*), m_f(x_*))^2 = 9 \cdot 4 = 36$ (strictly smaller than $(3 g(x_*) - \sum_j g(x_* \oplus e_j))^2 = 8^2 = 64$ by a defect of $28$). At the remaining seven vertices, $9 d(f(x), m_f(x))^2$ agrees identically with $(3 g(x) - \sum_j g(x \oplus e_j))^2$, namely $1, 25, 16, 0, 16, 25, 49$ (at $(0, 1, 1)$, $f = o$ and the neighbor ray sums $(1, 2, 1)$ give $m_f = o$ and distance $0$; at the other six vertices, $m_f(x)$ lies on ray $1$ at positive coordinate $\frac{1}{3} \sum_j g(x \oplus e_j) \in \{\frac{1}{3}, \frac{2}{3}, \frac{4}{3}\}$, giving squared distances $\frac{1}{9}, \frac{25}{9}, \frac{16}{9}, \frac{16}{9}, \frac{25}{9}, \frac{49}{9}$). Thus $E_\Delta(f) = \frac{196 - 28}{8} = \frac{168}{8} = 21$, and
+
+\[
+E_{\mathrm{Four}}(f) = \frac{49}{8} = \frac{7}{24}\, E_\Delta(f) > \frac{6}{24}\, E_\Delta(f)
+  = \frac{1}{4}\, E_\Delta(f). \qedhere
+\]
+\end{proof}
+
+\subsection{\texorpdfstring{Quantitative $\Omega(\sqrt{n})$ divergence on $T_3$ for all $n \ge 3$}{Quantitative Omega(sqrt(n)) divergence on T 3 for all n >= 3}}
+
+The defect mechanism at $x_* = (0, 1, 1)$ above amplifies unboundedly in high dimension: we design a codimension-$2$ folded Rademacher walk whose three inactive subcubes sit on a ray-$1$ pedestal of height $C = \sqrt{2m}$, keeping every half-cube barycenter strictly on ray $1$ so $E_{\mathrm{Four}}(f) = E_{\mathrm{Four}}(g)$, while on the central binomial slice $z = 0$ of the active subcube $f(x) = o$ and $m_f(x) = o$ collapse simultaneously, creating a singular zero-distance cusp where the scalar Laplacian $(4m - 2\sqrt{2m})^2 = \Theta(m^2)$ occurs with probability $\frac{1}{4} \binom{2m}{m} 4^{-m} = \Theta(m^{-1/2})$ and produces $E_{\mathrm{Four}}(f) = \Theta(m^{3/2})$ against $E_\Delta(f) = \Theta(m)$.
+
+\begin{lemma}[Central binomial lower bound]
+For every integer $m \ge 1$, $\binom{2m}{m} \ge \frac{4^m}{2 \sqrt{m}}$.
+\end{lemma}
+
+\begin{proof}
+By induction on $m \ge 1$. For $m = 1$, $\binom{2}{1} = 2 = \frac{4}{2}$. Assuming the bound for $m \ge 1$, the identity $(m + 1) \binom{2m + 2}{m + 1} = 2(2m + 1) \binom{2m}{m}$ gives
+
+\[
+\binom{2m + 2}{m + 1} \ge \frac{2(2m + 1)}{m + 1} \cdot \frac{4^m}{2 \sqrt{m}}
+  = \frac{4^{m + 1}}{2 \sqrt{m + 1}} \cdot \frac{(2m + 1)\sqrt{m + 1}}{2(m + 1)\sqrt{m}},
+\]
+and the last factor is $\ge 1$ because $(2m + 1)^2 (m + 1) - 4(m + 1)^2 m = (m + 1)(4m^2 + 4m + 1 - 4m^2 - 4m) = m + 1 > 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.9(2) (\leandecl{tripod\_laplacian\_sqrt\_blowup})]
+For $n = 3$, the witness from Theorem 1.9(1) gives $E_\Delta(f) = 21 > 0$, $E_{\mathrm{Four}}(f) = \frac{49}{8} > \frac{21}{4}$, and $\frac{1}{384}\sqrt{3} \cdot 21 = \frac{7\sqrt{3}}{128} < \frac{14}{128} < \frac{49}{8}$.
+
+Now let $n \ge 4$, and write $m = \lfloor (n - 2) / 2 \rfloor \ge 1$ and $d = 2m + 2$, so either $n = d$ (even) or $n = d + 1$ (odd). Set $C = \sqrt{2m} > 0$. For $x \in \{0, 1\}^d$, define its tail Rademacher sum $z(x) = \sum_{r = 0}^{2m - 1} (-1)^{x_{2 + r}} \in 2\mathbb{Z}$ (always even, with $\mathbb{E}[z] = 0$ and $\mathbb{E}[z^2] = 2m$ by independence). Define $f_0 : \{0, 1\}^d \to T_3$ and its signed ray-$1$ coordinate $g_0 : \{0, 1\}^d \to \mathbb{R}$ by
+
+\[
+f_0(x) = \begin{cases}
+  (0, z(x)) & \text{if } (x_0, x_1) = (1, 1) \text{ and } z(x) > 0, \\
+  (2, -z(x)) & \text{if } (x_0, x_1) = (1, 1) \text{ and } z(x) < 0, \\
+  o & \text{if } (x_0, x_1) = (1, 1) \text{ and } z(x) = 0, \\
+  (1, C) & \text{if } (x_0, x_1) \neq (1, 1),
+\end{cases} \qquad
+g_0(x) = \begin{cases}
+  -|z(x)| & \text{if } (x_0, x_1) = (1, 1), \\
+  C & \text{if } (x_0, x_1) \neq (1, 1).
+\end{cases}
+\]
+Note that $2 \mathbf{1}_{f_0(x) \text{ on ray } 1} d(f_0(x), o) - d(f_0(x), o) = g_0(x)$ for all $x \in \{0, 1\}^d$.
+
+\emph{Step 1: Exact scalarization of $E_{\mathrm{Four}}(f_0)$.} Let $S \subseteq \{0, 1\}^d$ be any subset of size $|S| = 2^{d - 1} = 2 \cdot 4^m$, and let $Q = \{x \in \{0, 1\}^d : x_0 = x_1 = 1\}$ ($|Q| = 4^m$). Then $|S \setminus Q| = |S| - |S \cap Q| \ge 2 \cdot 4^m - 4^m = 4^m$, and by Cauchy-Schwarz,
+
+\[
+\sum_{x \in S \cap Q} |z(x)| \le \sum_{x \in Q} |z(x)|
+  \le \sqrt{|Q|} \sqrt{\sum_{x \in Q} z(x)^2}
+  = \sqrt{4^m} \sqrt{4^m \cdot 2m} = 4^m C.
+\]
+Therefore
+
+\begin{equation}
+\sum_{x \in S} g_0(x) = |S \setminus Q|\, C - \sum_{x \in S \cap Q} |z(x)|
+  \ge 4^m C - 4^m C = 0. \tag{8.1}
+\end{equation}
+If $\sum_{x \in S} g_0(x) > 0$, then Lemma 7.1(2) yields $b(f_0|_S) = (1, 2^{-(d - 1)} \sum_{x \in S} g_0(x))$. If $\sum_{x \in S} g_0(x) = 0$, then equality forces $S_{1}(f_0|_S) = \frac{1}{2} S_{\mathrm{tot}}(f_0|_S)$, so $S_0(f_0|_S) + S_2(f_0|_S) = \frac{1}{2} S_{\mathrm{tot}}(f_0|_S)$ and hence $2 S_r(f_0|_S) \le S_{\mathrm{tot}}(f_0|_S)$ for all $r \in [3]$ (as $S_0$ and $S_2$ each cannot exceed $S_0 + S_2 = S_1$); Lemma 7.1(1) yields $b(f_0|_S) = o$. (In fact equality occurs only when $m = 1$ and $S \supset Q$, where $\sum_{u \in \{0, 1\}^2} |z(u)| = 4 < 4\sqrt{2}$ is still strict, so $\sum_{x \in S} g_0(x) > 0$ strictly for all $m \ge 1$, and (8.1) covers both cases without strict inequality.) Applying this to $S = A_+$ and $S = A_-$ gives $\|\widehat{f_0}(A)\|^2 = \widehat{g_0}(A)^2$ for every nonempty $A \subseteq [d]$, and hence by Theorem 1.3(1),
+
+\begin{equation}
+E_{\mathrm{Four}}(f_0) = \frac{1}{4}\, 2^{-d} \sum_{x \in \{0, 1\}^d} \mathrm{lg}(x)^2, \qquad
+  \mathrm{lg}(x) := d\, g_0(x) - \sum_{j \in [d]} g_0(x \oplus e_j). \tag{8.2}
+\end{equation}
+\emph{Step 2: Pointwise comparison of $\mathrm{lg}(x)^2$ and $\mathrm{ld}(x) := d^2 d(f_0(x), m_{f_0}(x))^2$, and dummy-coordinate invariance to $d + 1$.} Define $f_1 : \{0, 1\}^{d + 1} \to T_3$ by $f_1(x, b) = f_0(x)$. By Lemma 2.2, $E_{\mathrm{Four}}(f_1) = E_{\mathrm{Four}}(f_0)$. Notice also a general stability rule for $m_{f_1}(x, b)$: the $d + 1$ neighbors of $(x, b)$ consist of the $d$ points $q_0(j) = f_0(x \oplus e_j)$ ($j \in [d]$) together with one copy of $f_0(x)$ itself (from flipping the last coordinate). Thus: (i) if $f_0(x) = o$ and $2 S_r(q_0) \le S_{\mathrm{tot}}(q_0)$ for all $r$, then $m_{f_1}(x, b) = m_{f_0}(x) = o$ and $(d + 1) d(f_1(x, b), m_{f_1}(x, b)) = 0 = d\, d(f_0(x), m_{f_0}(x))$; (ii) if $f_0(x) = (r_0, a)$ ($a > 0$) and $2 S_{r_0}(q_0) \ge S_{\mathrm{tot}}(q_0)$, then $2 S_{r_0}(q_1) - S_{\mathrm{tot}}(q_1) = (2 S_{r_0}(q_0) - S_{\mathrm{tot}}(q_0)) + a > 0$, so by Lemma 7.1(2),
+
+\begin{align*}
+(d + 1)\, d\bigl(f_0(x), m_{f_1}(x, b)\bigr)
+  &= \bigl|(d + 1) a - \bigl(2 S_{r_0}(q_0) - S_{\mathrm{tot}}(q_0) + a\bigr)\bigr| \\
+  &= \bigl|d a - \bigl(2 S_{r_0}(q_0) - S_{\mathrm{tot}}(q_0)\bigr)\bigr|
+  = d\, d\bigl(f_0(x), m_{f_0}(x)\bigr).
+\end{align*}
+Observe that for any tail $u \in \{0, 1\}^{2m}$, $\sum_{r = 0}^{2m - 1} z(u \oplus e_r) = (2m - 2) z(u)$, since flipping $u_r$ shifts $z(u)$ by $-2(-1)^{u_r}$. We now inspect the four blocks of $(x_0, x_1)$:
+
+\begin{enumerate}
+\item \emph{$(x_0, x_1) = (0, 0)$}: $f_0(x) = (1, C)$ and all $d$ neighbors equal $(1, C)$, so $\mathrm{lg}(x)^2 = \mathrm{ld}(x) = 0$, and case (ii) applies.
+\item \emph{$(x_0, x_1) \in \{(0, 1), (1, 0)\}$}: $f_0(x) = (1, C)$, $d - 1 = 2m + 1$ neighbors equal $(1, C)$, and one neighbor lies in $Q$ with radius $|z(x)| \le 2m$. Since $(2m + 1) C = (2m + 1) \sqrt{2m} > 2m \ge |z(x)|$, we have $2 S_1(q_0) - S_{\mathrm{tot}}(q_0) = (2m + 1) C - |z(x)| > 0$. Thus $m_{f_0}(x) = (1, \frac{(2m + 1) C - |z(x)|}{d})$, giving
+\[
+\mathrm{ld}(x) = \bigl(d C - ((2m + 1) C - |z(x)|)\bigr)^2 = \bigl(C + |z(x)|\bigr)^2
+  = \mathrm{lg}(x)^2,
+\]
+and case (ii) holds.
+\item \emph{$(x_0, x_1) = (1, 1)$ with $z(x) = 0$}: $f_0(x) = o$. Two neighbors equal $(1, C)$; the $2m$ tail neighbors comprise $m$ vertices with $z = +2$ (each $(0, 2)$) and $m$ vertices with $z = -2$ (each $(2, 2)$). Thus $(S_0, S_1, S_2) = (2m, 2 C, 2m)$ and $S_{\mathrm{tot}} = 4m + 2 C$. Since $2m < 4m$ and $2 C = 2\sqrt{2m} < 4m$ (as $8m < 16 m^2$ for all $m \ge 1$), $2 S_r(q_0) \le S_{\mathrm{tot}}(q_0)$ for all $r \in [3]$. Hence $m_{f_0}(x) = o = f_0(x)$, giving
+\[
+\mathrm{ld}(x) = 0, \qquad \mathrm{lg}(x)^2 = \bigl(0 - (2 C - 4m)\bigr)^2
+  = (4m - 2 C)^2 > 0,
+\]
+and case (i) holds.
+\item \emph{$(x_0, x_1) = (1, 1)$ with $z(x) \neq 0$}: since $z(x)$ is even, $|z(x)| \ge 2$; by symmetry between rays $0$ and $2$, suppose $z(x) \ge 2$ (the case $z(x) \le -2$ on ray $2$ is identical). Then $f_0(x) = (0, z(x))$, two neighbors equal $(1, C)$, and every tail neighbor satisfies $z(x \oplus e_{2 + r}) \ge z(x) - 2 \ge 0$, so it lies on ray $0$ or at $o$, with $\sum_{r = 0}^{2m - 1} |z(x \oplus e_{2 + r})| = \sum_r z(x \oplus e_{2 + r}) = (2m - 2) z(x)$. Therefore $(S_0, S_1, S_2) = ((2m - 2) z(x), 2 C, 0)$ and $S_{\mathrm{tot}} = 2 C + (2m - 2) z(x)$, while $\mathrm{lg}(x) = -d\, z(x) - (2 C - (2m - 2) z(x)) = -(4 z(x) + 2 C)$. - For $m \ge 2$: $(2m - 2) z(x) \ge 2(2m - 2) = 4m - 4 \ge 2\sqrt{2m} = 2 C$ (as $(2m - 2)^2 - 2m = 4m^2 - 10m + 4 \ge 0$ for all $m \ge 2$), so $2 S_0(q_0) - S_{\mathrm{tot}}(q_0) = (2m - 2) z(x) - 2 C \ge 0$. Hence case (ii) holds and $\mathrm{ld}(x) = (d\, z(x) - ((2m - 2) z(x) - 2 C))^2 = (4 z(x) + 2 C)^2 = \mathrm{lg}(x)^2$. - For $m = 1$ ($d = 4$, $C = \sqrt{2}$, $z(x) = 2$): $(S_0, S_1, S_2) = (0, 2\sqrt{2}, 0)$, so $2 S_1(q_0) - S_{\mathrm{tot}}(q_0) = 2\sqrt{2} > 0$, $m_{f_0}(x) = (1, \frac{\sqrt{2}}{2})$, and $\mathrm{ld}(x) = (4 \cdot 2 + 2\sqrt{2})^2 = (8 + 2\sqrt{2})^2 = (4 z(x) + 2 C)^2 = \mathrm{lg}(x)^2$. For $f_1$ ($d + 1 = 5$), $(S_0, S_1, S_2) = (2, 2\sqrt{2}, 0)$, so $2 S_1(q_1) - S_{\mathrm{tot}}(q_1) = 2\sqrt{2} - 2 > 0$, $m_{f_1}(x, b) = (1, \frac{2\sqrt{2} - 2}{5})$, and $(5(2 + \frac{2\sqrt{2} - 2}{5}))^2 = (8 + 2\sqrt{2})^2 = \mathrm{ld}(x)$ as well.
+\end{enumerate}
+\emph{Step 3: Exact closed forms and uniform $\Omega(\sqrt{n})$ bound.} Summing over all $x \in \{0, 1\}^d$ (and all $(x, b) \in \{0, 1\}^{d + 1}$), writing $p_m = 4^{-m} \binom{2m}{m} = \mathbb{P}(z = 0)$ and $\mathbb{E}|z| = 2m p_m$, we obtain $E_\Delta(f_1) = E_\Delta(f_0)$, $E_{\mathrm{Four}}(f_1) = E_{\mathrm{Four}}(f_0)$, and for every $m \ge 1$ the exact identities
+
+\begin{equation}
+E_{\mathrm{Four}}(f_0) = \frac{1}{4}\, E_\Delta(f_0) + \frac{1}{16}\, p_m\, (4m - 2\sqrt{2m})^2, \tag{8.3}
+\end{equation}
+\begin{equation}
+\begin{aligned}
+  E_\Delta(f_0) &= \frac{1}{2}\, \mathbb{E}\bigl[(C + |z|)^2\bigr]
+    + \frac{1}{4}\, \mathbb{E}\bigl[\mathbf{1}_{z \neq 0}\, (4 |z| + 2 C)^2\bigr] \\
+  &= \frac{1}{2}\bigl(2m + 2 C\, \mathbb{E}|z| + 2m\bigr)
+    + \frac{1}{4}\bigl(32m + 16 C\, \mathbb{E}|z| + 8m (1 - p_m)\bigr) \\
+  &= (12 - 2 p_m)\, m + 5 C\, \mathbb{E}|z|
+   = (12 - 2 p_m)\, m + 10\sqrt{2}\, m^{3/2} p_m.
+\end{aligned} \tag{8.4}
+\end{equation}
+In particular, $E_\Delta(f_0) \ge 2m > 0$ and, since $4m > 2\sqrt{2m}$ and $p_m > 0$, $E_{\mathrm{Four}}(f_0) > \frac{1}{4} E_\Delta(f_0)$ for every $m \ge 1$. For the upper bound on $E_\Delta(f_0)$, Cauchy-Schwarz gives $\mathbb{E}|z| \le \sqrt{\mathbb{E}[z^2]} = \sqrt{2m} = C$, whence $E_\Delta(f_0) \le 12 m + 5 C^2 = 22 m$ (or crudely $(C + |z|)^2 \le 2 C^2 + 2 z^2$ and $(4 |z| + 2 C)^2 \le 32 z^2 + 8 C^2$ gives $E_\Delta(f_0) \le 24 m$). For the lower bound on $E_{\mathrm{Four}}(f_0)$, Lemma 8.1 gives $p_m \ge \frac{1}{2\sqrt{m}}$; for $m \ge 2$, $4m - 2\sqrt{2m} \ge 2m$ (as $\sqrt{2m} \le m$), so (8.3) yields
+
+\[
+E_{\mathrm{Four}}(f_0) \ge \frac{1}{16} \cdot \frac{1}{2\sqrt{m}} \cdot 4 m^2
+  = \frac{1}{8}\, m^{3/2}.
+\]
+Since $n \le 2m + 3 \le 4m$ (so $\sqrt{n} \le 2\sqrt{m}$ for $m \ge 2$, and for $n \le 2m + 3 \le 5m$ in general), we obtain for $m \ge 2$:
+
+\[
+\frac{E_{\mathrm{Four}}(f_0)}{\sqrt{n}\, E_\Delta(f_0)}
+  \ge \frac{\frac{1}{8} m^{3/2}}{2\sqrt{m} \cdot 24 m} = \frac{1}{384},
+\]
+while for $m = 1$ ($n \in \{4, 5\}$), $E_{\mathrm{Four}}(f_0) > \frac{1}{4} E_\Delta(f_0) \ge \frac{\sqrt{5}}{384} E_\Delta(f_0)$ directly since $\frac{\sqrt{5}}{384} < \frac{3}{384} < \frac{1}{4}$. Thus $E_{\mathrm{Four}}(f) \ge \frac{1}{384}\sqrt{n}\, E_\Delta(f)$ holds uniformly for all $n \ge 3$ (choosing $f = f_0$ when $n = d$ is even and $f = f_1$ when $n = d + 1$ is odd). Given any $C_0 > 0$, taking $N = \max\{3, \lceil (384 C_0)^2 \rceil + 1\}$ guarantees $E_{\mathrm{Four}}(f) > C_0\, E_\Delta(f)$ for every $n \ge N$.
+\end{proof}
+
+\begin{remark}[Exact asymptotic constant]
+By Stirling's formula $p_m = (\pi m)^{-1/2}(1 + O(m^{-1}))$, substituting into (8.3)--(8.4) gives $E_\Delta(f_0) = \bigl(12 + 10\sqrt{2/\pi} + o(1)\bigr) m$ and $E_{\mathrm{Four}}(f_0) = \bigl(\frac{1}{4\sqrt{\pi}} + o(1)\bigr) m^{3/2}$, so
+\[
+\lim_{m \to \infty} \frac{E_{\mathrm{Four}}(f_0)}{\sqrt{2m + 2}\, E_\Delta(f_0)}
+  = \frac{1}{12\sqrt{2\pi} + 20} \approx 0.01996823.
+\]
+\end{remark}
+
+\subsection{Summary table of exact and numerical invariants}
+
+Table~\ref{tab:invariants} collects the exact and numerical values of the invariants in (1.2) across our explicit $\mathrm{CAT}(0)$ counterexamples, illustrating all three failures of Theorem 1.2 as well as the one-sided separation of Theorem 1.10.
+
+\begin{table}[ht]
+\centering
+\caption{Exact and rounded invariants of the formalized $\mathrm{CAT}(0)$ cube mappings.}
+\label{tab:invariants}
+{\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{lclcccccc}
+\toprule
+Space $X$ & Dim. $n$ & Mapping $f$ & $V(f)$ & $P(f)$ & $P_+(f)$ & $E_{\mathrm{Four}}(f)$ & $E_\Delta(f)$ & $E_{\mathrm{Four}} / E_\Delta$ \\
+\midrule
+$T_4$ & $2$ & Parity twist & $1$ & $0$ & $0$ & $0$ & $4$ & $0$ \\
+$T_4$ & $n \ge 2$ & Parity twist & $1$ & $0$ & $0$ & $0$ & $(2n - 2)^2$ & $0$ \\
+$T_{2^n}$ & $n \ge 2$ & Injective star & $1$ & $0$ & $0$ & $0$ & $n^2$ & $0$ \\
+$T_3$ & $4$ & $\mathbb{F}_4^2$ spread & $1$ & $0$ & $0$ & $0$ & $43/2$ & $0$ \\
+$T_3$ & $6$ & Inj. $\mathbb{F}_8^2$ spread & $1.1281$ & $0$ & $0$ & $0$ & $41.9062$ & $0$ \\
+$T_3$ & $3$ & Cusp witness & $3/2$ & $3/2$ & $3/2$ & $49/8$ & $21$ & $7/24 \approx 0.2917$ \\
+$T_3$ & $4, 5$ & Folded walk $m = 1$ & $1.3428$ & $1.3428$ & $1.3428$ & $4.5607$ & $18.0711$ & $0.2524$ \\
+$T_3$ & $6, 7$ & Folded walk $m = 2$ & $175/64$ & $175/64$ & $175/64$ & $39/4$ & $75/2$ & $13/50 = 0.2600$ \\
+$T_3$ & $42, 43$ & Folded walk $m = 20$ & $27.8219$ & $27.8219$ & $27.8219$ & $133.9357$ & $393.5679$ & $0.3403$ \\
+$T_3$ & $402, 403$ & Folded walk $m = 200$ & $278.7123$ & $278.7123$ & $278.7123$ & $2433.9879$ & $3978.8244$ & $0.6117$ \\
+$T_3$ & $2002, 2003$ & Folded walk $m = 1000$ & $1393.7810$ & $1393.7810$ & $1393.7810$ & $22035.6884$ & $19942.1703$ & $1.1050$ \\
+$X_{\mathrm{Hea}}$ & $3$ & Fano embedding & $7/8$ & $63/256$ & $63/64$ & $27/32$ & $381/32$ & $9/127 \approx 0.0709$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{The Berestovskii Cone over the Heawood Graph}
+
+\subsection{\texorpdfstring{Self-contained CAT(0) structure of $\mathrm{Cone}(\Gamma_{\mathrm{Hea}}, \pi/3)$}{Self-contained CAT(0) structure of mathrmCone(Gamma Hea, pi/3)}}
+
+Let $F = \mathbb{F}_2^3 \setminus \{0\}$ ($|F| = 7$), and define the symmetric Fano incidence relation $u \perp w$ on $F$ by $u_0 w_0 + u_1 w_1 + u_2 w_2 = 0$ in $\mathbb{F}_2$. Each $u \in F$ satisfies $|\{w \in F : u \perp w\}| = 3$, and every distinct pair $u_1 \neq u_2$ in $F$ has a unique common incident element $w \in F$ ($u_1 \perp w$ and $u_2 \perp w$, since $\{u_1, u_2\}^\perp$ is $1$-dimensional in $\mathbb{F}_2^3$). The bipartite point-line incidence graph $\Gamma_{\mathrm{Hea}}$ on $V = \{0, 1\} \times F$ ($14$ vertices, joining $(0, u)$ to $(1, w)$ whenever $u \perp w$, for $21$ edges) is the $3$-regular Heawood graph: it has diameter $3$ and girth $6$, with exact graph distance $d_G(v_1, v_2) = 0$ if $v_1 = v_2$, $2$ if $v_1 \neq v_2$ share the same part, $1$ if $v_1, v_2$ lie in opposite parts and are incident, and $3$ otherwise.
+
+Construct the metric link $\Sigma$ of length scale $L = \pi / 3$ as the disjoint union of $V$ and the $21$ open edges $\{(u, w, s) : u \perp w,\ 0 < s < \pi/3\}$, equipped with the intrinsic graph metric $d_\Sigma : \Sigma \times \Sigma \to [0, \pi]$: $d_\Sigma(v_1, v_2) = d_G(v_1, v_2) \cdot L$ on vertices, $d_\Sigma((u, w, s), v) = \min\{s + d_G((0, u), v) L,\, (L - s) + d_G((1, w), v) L\}$ between an open edge and a vertex, $d_\Sigma((u, w, s_1), (u, w, s_2)) = |s_1 - s_2|$ on the same edge, and $d_\Sigma(e_1, e_2) = \min\{s_2 + d_\Sigma(e_1, (0, u_2)),\, (L - s_2) + d_\Sigma(e_1, (1, w_2))\}$ across distinct open edges (which is symmetric because it equals the minimum over the four endpoint combinations, capped automatically at $\pi$ since $d_G$ is bipartite and $\le 3$). Because $\Gamma_{\mathrm{Hea}}$ has girth $6$, every embedded cycle in $\Sigma$ has length at least $6 \cdot (\pi / 3) = 2\pi$.
+
+Define the Euclidean cone $X_{\mathrm{Hea}}$ (\leandecl{HeawoodCone}) \cite{Ber86,BH99} as the apex $o = (\mathrm{none}, 0)$ together with pairs $(\xi, r)$ ($\xi \in \Sigma$, $r > 0$), with metric
+
+\[
+d(o, (\xi, r)) = r, \qquad
+  d\bigl((\xi, r_1), (\eta, r_2)\bigr) = \sqrt{r_1^2 + r_2^2 - 2 r_1 r_2 \cos d_\Sigma(\xi, \eta)}.
+\]
+Since $d_\Sigma \in [0, \pi]$, the Euclidean-sector triangle inequality holds for every triple $(\xi, \eta, \zeta)$ (when $d_\Sigma(\xi, \eta) + d_\Sigma(\eta, \zeta) \le \pi$ by realizing three planar rays at angles $0, d_\Sigma(\xi, \eta), d_\Sigma(\xi, \eta) + d_\Sigma(\eta, \zeta)$, and when the sum exceeds $\pi$ because $\cos d_\Sigma(\xi, \zeta) \ge \cos(2\pi - d_\Sigma(\xi, \eta) - d_\Sigma(\eta, \zeta))$ embeds in a planar triangle with reflex angle). Completeness of $X_{\mathrm{Hea}}$ follows from compactness of the finite metric graph $\Sigma$.
+
+\begin{proof}[Proof of $\mathrm{CAT}(0)$ convexity (\leandecl{heawoodCone\_isCAT0})]
+To give a completely self-contained, calculus-free proof of Berestovskii's cone theorem \cite{Ber86}, \cite[Theorem II.3.14]{BH99} for $X_{\mathrm{Hea}}$, call a function $g : \mathbb{R} \to \mathbb{R}$ a \emph{vertex-cap profile} on $[0, \alpha]$ ($0 < \alpha < \pi$) if $g(t) \in [0, \pi]$ for all $t \in [0, \alpha]$, $g$ is $1$-Lipschitz on $[0, \alpha]$, and for every $u \in [0, \alpha]$ with $g(u) < \pi$ there exists a subinterval $[a, b] \subseteq [0, \alpha]$ containing $u$ and a point $c \in [a, b]$ such that $g(t) = g(c) + |t - c|$ for all $t \in [a, b]$, with $a = 0$ or $g(a) = \pi$, and $b = \alpha$ or $g(b) = \pi$.
+
+\begin{enumerate}
+\item \emph{Spherical $\mathrm{CAT}(1)$ inequality for vertex-cap profiles}: if $g$ is vertex-cap on $[0, \alpha]$ ($0 < \alpha < \pi$), then for every $u \in [0, \alpha]$,
+\begin{equation}
+\sin \alpha \cos g(u) \ge \sin(\alpha - u) \cos g(0) + \sin u \cos g(\alpha). \tag{9.1}
+\end{equation}
+Indeed, if $g(u) = \pi$, then $1$-Lipschitzness gives $g(0) \ge \pi - u$ and $g(\alpha) \ge \pi - (\alpha - u)$, so $\cos g(0) \le -\cos u$ and $\cos g(\alpha) \le -\cos(\alpha - u)$, and the right-hand side of (9.1) is $\le -(\sin(\alpha - u)\cos u + \sin u \cos(\alpha - u)) = -\sin \alpha = \sin \alpha \cos g(u)$. If $g(u) < \pi$, restrict to the V-shaped subinterval $[a, b]$ with $g(t) = h_0 + |t - c|$ ($h_0 = g(c) \ge 0$): on $[a, b]$, exact angle-addition identities yield $\sin(b - a) \cos g(u) \ge \sin(b - u) \cos g(a) + \sin(u - a) \cos g(b)$ (since for a one-sided linear function $h_0 + s$, $\sin(r + p)\cos h_0 - \sin r \cos(h_0 + p) - \sin p \cos(h_0 + r) = 2 \sin p \sin h_0 \sin r \ge 0$, which checks the valley vertex $c$ after combining $[a, c]$ and $[c, b]$); replacing each boundary $a > 0$ (where $g(a) = \pi$) and $b < \alpha$ (where $g(b) = \pi$) using $g(0) \ge \pi - a$ and $g(\alpha) \ge \pi - (\alpha - b)$ yields (9.1) on all of $[0, \alpha]$.
+\item \emph{No-peak gluing and geodesic profiles on $\Sigma$}: two vertex-cap profiles on $[0, m]$ and $[m, \alpha]$ concatenate to a vertex-cap profile on $[0, \alpha]$ provided that whenever $g(m) < \pi$, $g$ does not simultaneously satisfy $g(m - t) = g(m) - t$ and $g(m + t) = g(m) - t$ for small $t > 0$. Along any single edge $(u, w)$ of $\Sigma$ and any $\zeta \in \Sigma$, direct inspection of the formula for $d_\Sigma(\zeta, (u, w, s))$ shows it is either $h_0 + |s - c|$ (a single valley) or $\min\{a + s, b + (L - s)\}$ with peak value $\frac{1}{2}(a + b + L) = \pi$ (hence vertex-cap), and across any vertex $v \in V$ entering and exiting along distinct incident edges $e_1 \neq e_2$, $d_\Sigma(\zeta, \cdot)$ never has a strict local maximum $< \pi$ at $v$ (because $d_G$ has girth $6$ and $L = \pi / 3$). Since every pair $\xi, \eta \in \Sigma$ with $0 < \alpha := d_\Sigma(\xi, \eta) < \pi$ is joined by a unit-speed shortest path $\sigma : [0, \alpha] \to \Sigma$ concatenating at most four non-backtracking edge/sub-edge segments, every distance profile $t \mapsto d_\Sigma(\zeta, \sigma(t))$ is vertex-cap on $[0, \alpha]$.
+\item \emph{Cone lifting}: let $p, q \in X_{\mathrm{Hea}}$. If $p = o$, $q = o$, $\xi = \eta$, or $d_\Sigma(\xi, \eta) = \pi$, the radial segment (passing through $o$ when $d_\Sigma(\xi, \eta) = \pi$) satisfies (2.1) immediately (using $\cos d_\Sigma(\zeta, \xi) + \cos d_\Sigma(\zeta, \eta) \le 0$ when $d_\Sigma(\xi, \eta) = \pi$, since $d_\Sigma(\zeta, \xi) + d_\Sigma(\zeta, \eta) \ge \pi$). If $p = (\xi, r_1)$ and $q = (\eta, r_2)$ with $0 < \alpha = d_\Sigma(\xi, \eta) < \pi$, form the planar model segment $M(t) = ((1 - t) r_1 + t r_2 \cos \alpha,\, t r_2 \sin \alpha)$ ($t \in [0, 1]$) of polar radius $R(t) = \|M(t)\| > 0$ and polar angle $u(t) \in [0, \alpha]$ with $R(t) \sin u(t) = t r_2 \sin \alpha$ and $R(t) \sin(\alpha - u(t)) = (1 - t) r_1 \sin \alpha$, and set $\gamma(t) = (\sigma(u(t)), R(t))$. For $z = o$, $R(t)^2 = (1 - t) r_1^2 + t r_2^2 - t(1 - t) d(p, q)^2$ is exact; for $z = (\zeta, \rho)$, multiplying (9.1) for $g(s) = d_\Sigma(\zeta, \sigma(s))$ at $u = u(t)$ by $R(t) / \sin \alpha > 0$ gives $R(t) \cos d_\Sigma(\zeta, \sigma(u(t))) \ge (1 - t) r_1 \cos d_\Sigma(\zeta, \xi) + t r_2 \cos d_\Sigma(\zeta, \eta)$, which yields (2.1).
+\end{enumerate}
+\end{proof}
+
+\subsection{\texorpdfstring{Exact $(9/8)\, V(f)$ violation of one-sided Bessel and non-existence of Hilbertian logs}{Exact (9/8) V(f) violation of one-sided Bessel and non-existence of Hilbertian logs}}
+
+\begin{proof}[Proof of Theorem 1.10 (one-sided violation and absence of Hilbertian logs)]
+Define $f_0 : \mathbb{F}_2^3 \to X_{\mathrm{Hea}}$ by setting $f_0(0) = o$ and $f_0(u) = ((0, u), 1)$ for each of the seven Fano points $u \in F$. Notice that for any subset $S \subseteq F$ and any point $q = (\zeta, \rho) \in X_{\mathrm{Hea}}$ ($\rho > 0$),
+
+\begin{equation}
+\rho^2 + \sum_{u \in S} d\bigl(((0, u), 1), q\bigr)^2
+  = |S| + (|S| + 1) \rho^2 - 2 \rho \sum_{u \in S} \cos d_\Sigma\bigl(\zeta, (0, u)\bigr). \tag{9.2}
+\end{equation}
+\textbf{Claim 9.1 (Cosine-sum inequalities on $\Sigma$).} \emph{For every $\zeta \in \Sigma$: (a) $\sum_{u \in F} \cos d_\Sigma(\zeta, (0, u)) \le 0$; (b) for every $w \in F$, writing $S_w = \{u \in F : u \perp w\}$ ($|S_w| = 3$), $\sum_{u \in S_w} \cos d_\Sigma(\zeta, (0, u)) \le \frac{3}{2}$, with equality at $\zeta = (1, w)$.}
+
+\emph{Proof of Claim 9.1.} Recall $\cos(\pi/3) = \frac{1}{2}$, $\cos(2\pi/3) = -\frac{1}{2}$, $\cos \pi = -1$, and $\cos(2\pi/3 \pm s) = -\frac{1}{2}\cos s \mp \frac{\sqrt{3}}{2}\sin s$.
+
+- If $\zeta = (0, z)$: $\cos d_\Sigma(\zeta, (0, u))$ equals $1$ for $u = z$ and $-\frac{1}{2}$ for $u \neq z$, so the sum over $F$ is $1 + 6(-\frac{1}{2}) = -2 \le 0$, and over $S_w$ is at most $1 + 2(-\frac{1}{2}) = 0 \le \frac{3}{2}$. - If $\zeta = (1, z)$: $\cos d_\Sigma(\zeta, (0, u))$ equals $\frac{1}{2}$ for the three $u \in S_z$ and $-1$ for the four $u \notin S_z$, so the sum over $F$ is $\frac{3}{2} - 4 = -\frac{5}{2} \le 0$, and over $S_w$ is at most $3 \cdot \frac{1}{2} = \frac{3}{2}$ (attained at $z = w$). - If $\zeta = (u_0, w_0, s)$ with $u_0 \perp w_0$ and $0 < s < \pi/3$: for each $u \in F$, - if $u = u_0$, $d_\Sigma(\zeta, (0, u)) = s$, with cosine $\cos s$; - if $u \in S_{w_0} \setminus \{u_0\}$ (two points), $d_\Sigma(\zeta, (0, u)) = \frac{2\pi}{3} - s$, with cosine $-\frac{1}{2}\cos s + \frac{\sqrt{3}}{2}\sin s$; - if $u \notin S_{w_0}$ (four points), $d_\Sigma(\zeta, (0, u)) = \frac{2\pi}{3} + s$, with cosine $-\frac{1}{2}\cos s - \frac{\sqrt{3}}{2}\sin s$. Summing over $F$ gives $\cos s + 2(-\frac{1}{2}\cos s + \frac{\sqrt{3}}{2}\sin s) + 4(-\frac{1}{2}\cos s - \frac{\sqrt{3}}{2}\sin s) = -2\cos s - \sqrt{3}\sin s < 0$ (since $\cos s > \frac{1}{2} > 0$ and $\sin s > 0$). For $S_w$, let $c_1 \in \{0, 1\}$ count whether $u_0 \in S_w$ and $c_2 \in \{0, 1, 2\}$ count $|S_w \cap (S_{w_0} \setminus \{u_0\})|$, so $|S_w \setminus S_{w_0}| = 3 - c_1 - c_2$: since $\cos(2\pi/3 + s) < -\frac{1}{2} < 0$, while $\cos s \le 1$ and $\cos(2\pi/3 - s) \le \frac{1}{2}$, any choice with $c_1 + c_2 \le 2$ obeys: $(c_1, c_2) = (1, 0)$ gives $\cos s + 2\cos(2\pi/3 + s) = -\sqrt{3}\sin s < 0$; $(1, 1)$ gives $\cos s - \cos s = 0$; $(0, 2)$ gives $-\frac{3}{2}\cos s + \frac{\sqrt{3}}{2}\sin s < \frac{3}{4} < \frac{3}{2}$; $(0, 1)$ and $(0, 0)$ are $< 0$; finally $(c_1, c_2) = (1, 2)$ (i.e., $w = w_0$) gives $\cos s + 2(-\frac{1}{2}\cos s + \frac{\sqrt{3}}{2}\sin s) = \sqrt{3}\sin s < \sqrt{3} \cdot \frac{\sqrt{3}}{2} = \frac{3}{2}$. $\diamond$
+
+Applying (9.2) and Claim 9.1(a) to $S = F$ shows $\sum_{x \in \mathbb{F}_2^3} d(f_0(x), q)^2 \ge 7 + 8 \rho^2 \ge 7 = \sum_x d(f_0(x), o)^2$, so $b(f_0) = o$ and $V(f_0) = \frac{7}{8}$. Next, for each of the seven nonempty subsets $A \subseteq [3]$, let $w_A \in F$ be its indicator vector; then $A_+ = \{0\} \cup S_{w_A}$ ($|A_+| = 4$). Applying (9.2) and Claim 9.1(b) to $S = S_{w_A}$ shows
+
+\[
+\sum_{x \in A_+} d(f_0(x), q)^2 \ge 3 + 4 \rho^2 - 3 \rho
+  = \Bigl(3 - \frac{9}{16}\Bigr) + 4\Bigl(\rho - \frac{3}{8}\Bigr)^2
+  \ge 3 - \frac{9}{16},
+\]
+with exact equality at $p_A = ((1, w_A), \frac{3}{8})$. Hence $b(f_0|_{A_+}) = ((1, w_A), \frac{3}{8})$ and $d(b(f_0|_{A_+}), b(f_0))^2 = \frac{9}{64}$ for all seven nonempty $A \subseteq [3]$. Summing over all seven nonempty $A$ yields
+
+\[
+P_+(f_0) = 7 \cdot \frac{9}{64} = \frac{63}{64} = \frac{9}{8} \cdot \frac{7}{8}
+  = \frac{9}{8}\, V(f_0) > V(f_0).
+\]
+For every $n \ge 3$, projecting $\{-1, 1\}^n \to \{-1, 1\}^3$ onto the first three coordinates and invoking Lemma 2.2 preserves $V(f) = \frac{7}{8}$ and $P_+(f) = \frac{63}{64} = \frac{9}{8} V(f)$ (\leandecl{heawoodCone\_posHalf\_exceeds}). Combining the $n = 3$ case with Theorem 1.6(1) (which would force $P_+(f_0) \le V(f_0)$) immediately implies that $X_{\mathrm{Hea}}$ does not satisfy \leandecl{HasHilbertLog} (\leandecl{heawoodCone\_not\_hasHilbertLog}).
+\end{proof}
+
+\section{Combined Resolution and Concluding Remarks}
+
+\begin{proof}[Proof of Theorem 1.2 (\leandecl{mathoverflow\_148467})]
+\begin{enumerate}
+\item Suppose there existed $c, C > 0$ with $c\, V(f) \le P(f) \le C\, V(f)$ for all $n \ge 1$, all nonempty complete $\mathrm{CAT}(0)$ spaces $X$, and all $f : \{-1, 1\}^n \to X$. Applying this to $X = T_4$, $n = 2$, and the map $f$ from Theorem 1.8(1) (using Lemma 7.1) gives $c \cdot 1 \le 0$, contradicting $c > 0$.
+\item Suppose there existed $c > 0$ with $c\, E_\Delta(f) \le E_{\mathrm{Four}}(f)$ universally. The same $n = 2$ map $f : \{-1, 1\}^2 \to T_4$ satisfies $E_\Delta(f) = 4$ and $E_{\mathrm{Four}}(f) = 0$, giving $4 c \le 0$, contradicting $c > 0$.
+\item Suppose there existed $C > 0$ with $E_{\mathrm{Four}}(f) \le C\, E_\Delta(f)$ universally. By Theorem 1.9(2), taking $X = T_3$ (complete $\mathrm{CAT}(0)$ by Lemma 7.1) and $n = N(C) \ge 1$ produces $f : \{-1, 1\}^n \to T_3$ with $E_\Delta(f) > 0$ and $E_{\mathrm{Four}}(f) > C\, E_\Delta(f)$, a contradiction.
+\end{enumerate}
+\end{proof}
+
+\begin{remark}[Remaining one-sided Bessel problem]
+While Theorem 1.2 completely settles both questions of \cite{Men13}, and Theorems 1.6, 1.7, and 1.10 prove the sharp dimension-free Bessel bound $P(f) \le V(f)$ on all Hilbertian-log Hadamard spaces (including $\mathbb{H}^m$), the dimension- and branching-free bound $P(f) \le \frac{5}{2} V(f)$ on all complete $\mathbb{R}$-trees and their $\ell_2$-products, and $P_+(f) = \frac{9}{8} V(f) > V(f)$ on $X_{\mathrm{Hea}}$, determining whether a universal dimension-free upper bound $P(f) \le C\, V(f)$ holds for arbitrary Hadamard spaces without Hilbertian logarithmic charts (and determining the optimal constant $C_{\mathrm{tree}} \in [1, \frac{5}{2}]$ on complete $\mathbb{R}$-trees) remains an appealing direction for further study, as does determining whether $\sup_{f : \{-1, 1\}^n \to T_3} E_{\mathrm{Four}}(f) / E_\Delta(f)$ is $\Theta(\sqrt{n})$ or grows at an intermediate power between $n^{1/2}$ and the $O(n^2)$ upper bound of Theorem 1.7(1).
+\end{remark}
+
+\section{Formalization Dictionary}
+
+The entire development is formalized in Lean 4 (with Mathlib, importing only \texttt{Mathlib.\allowbreak Analysis.\allowbreak InnerProductSpace.\allowbreak OfNorm}, \texttt{Mathlib.\allowbreak Analysis.\allowbreak InnerProductSpace.\allowbreak PiL2}, \texttt{Mathlib.\allowbreak Analysis.\allowbreak SpecialFunctions.\allowbreak Log.\allowbreak Deriv}, and \texttt{Mathlib.\allowbreak Analysis.\allowbreak SpecialFunctions.\allowbreak Sqrt}), without unproved assumptions and using solely the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Table~\ref{tab:lean} records the correspondence between the definitions and main theorems of this paper and their Lean 4 declarations in \texttt{Mathoverflow148467.lean} (accompanied by nine exported metric-space, nonemptiness, and completeness theorems supporting the typeclass instances on $\mathbb{H}^m$, $X \times_2 Y$, $T_I$, and $X_{\mathrm{Hea}}$).
+
+\begin{table}[ht]
+\centering
+\caption{Correspondence between paper results and formalized Lean 4 declarations in \texttt{Mathoverflow148467.lean}.}
+\label{tab:lean}
+{\scriptsize
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular}{llc}
+\toprule
+Paper item & Lean 4 declaration & Anchor \\
+\midrule
+Global $\mathrm{CAT}(0)$ predicate (2.1) & \leandecl{Mathoverflow148467.IsCAT0} & \texttt{\#L32} \\
+$\mathbb{R}$-tree predicate & \leandecl{Mathoverflow148467.IsRTree} & \texttt{\#L40} \\
+Hilbertian logarithmic charts & \leandecl{Mathoverflow148467.HasHilbertLog} & \texttt{\#L48} \\
+Empirical Frechet barycenter and variance & \leandecl{Mathoverflow148467.barycenter} & \texttt{\#L63} \\
+Discrete cube, characters, and half-cubes & \leandecl{Mathoverflow148467.walshChar} & \texttt{\#L77} \\
+Subset and set-image barycenters & \leandecl{Mathoverflow148467.subsetBarycenter} & \texttt{\#L93} \\
+Nonlinear Walsh functionals (1.2) & \leandecl{Mathoverflow148467.walshCoeffSq} & \texttt{\#L103} \\
+Discrete-Laplacian and Dirichlet energies & \leandecl{Mathoverflow148467.laplacianEnergy} & \texttt{\#L138} \\
+Random balanced-half-set energies & \leandecl{Mathoverflow148467.randomHalfSetEnergy} & \texttt{\#L153} \\
+Theorem 1.3(1) (Hilbert Parseval and Laplacian) & \leandecl{Mathoverflow148467.hilbert\_parseval\_and\_laplacian} & \texttt{\#L912} \\
+Theorem 1.3(2) (Jordan-von Neumann $n = 2$) & \leandecl{Mathoverflow148467.normed\_bessel\_dim\_two\_iff\_inner} & \texttt{\#L1005} \\
+Theorem 1.3(3) ($\mathrm{CAT}(0)$ $n = 1$ identities) & \leandecl{Mathoverflow148467.cat0\_dim\_one\_identities} & \texttt{\#L1206} \\
+Theorem 1.3(3) ($\mathrm{CAT}(0)$ $n = 2$ sharp Bessel) & \leandecl{Mathoverflow148467.cat0\_dim\_two\_sharp\_bessel} & \texttt{\#L1263} \\
+Theorem 1.4(1) (leave-one-out variance) & \leandecl{Mathoverflow148467.leaveOneOut\_variance\_ge} & \texttt{\#L1410} \\
+Theorem 1.4(2) (random-half-set Bessel) & \leandecl{Mathoverflow148467.cat0\_random\_halfSet\_bessel} & \texttt{\#L1616} \\
+Theorem 1.5(1) (harmonic rigidity) & \leandecl{Mathoverflow148467.cat0\_harmonic\_iff\_const} & \texttt{\#L1909} \\
+Theorem 1.5(2) (Enflo-Laplacian Poincare) & \leandecl{Mathoverflow148467.cat0\_laplacian\_poincare} & \texttt{\#L1963} \\
+Theorem 1.5(3) (level-$1$ Bessel bound) & \leandecl{Mathoverflow148467.cat0\_levelOne\_bessel} & \texttt{\#L2068} \\
+Theorem 1.6(1) (Hilbertian-log Bessel) & \leandecl{Mathoverflow148467.hilbertLog\_bessel} & \texttt{\#L2125} \\
+Hyperboloid model of $\mathbb{H}^m$ & \leandecl{Mathoverflow148467.HyperbolicSpace} & \texttt{\#L2255} \\
+Theorem 1.6(2) (hyperbolic space $\mathbb{H}^m$ Bessel) & \leandecl{Mathoverflow148467.hyperbolicSpace\_bessel} & \texttt{\#L2966} \\
+Theorem 1.7(1) ($\mathbb{R}$-tree $(5/2)$ Bessel) & \leandecl{Mathoverflow148467.rtree\_bessel} & \texttt{\#L2984} \\
+Metric $\ell_2$-product $X \times_2 Y$ & \leandecl{Mathoverflow148467.L2Prod} & \texttt{\#L3323} \\
+Theorem 1.7(2) ($\ell_2$-product stability) & \leandecl{Mathoverflow148467.l2Prod\_cat0\_and\_bessel} & \texttt{\#L3409} \\
+Metric star-tree $T_I$ & \leandecl{Mathoverflow148467.StarTree} & \texttt{\#L3511} \\
+Lemma 7.1 ($T_I$ is a complete $\mathbb{R}$-tree) & \leandecl{Mathoverflow148467.starTree\_isRTree} & \texttt{\#L3618} \\
+Theorem 1.8(1) ($T_4$ collapse for $n \ge 2$) & \leandecl{Mathoverflow148467.starTree\_four\_spectral\_collapse} & \texttt{\#L4317} \\
+Theorem 1.8(2) (injective collapse on $T_{2^n}$, $T_3$) & \leandecl{Mathoverflow148467.injective\_spectral\_collapse} & \texttt{\#L4664} \\
+Theorem 1.8(3) (tripod collapse threshold $n = 4$) & \leandecl{Mathoverflow148467.tripod\_spectral\_collapse\_threshold} & \texttt{\#L4941} \\
+Theorem 1.9(1) ($n = 3$ Laplacian ratio $7/24$) & \leandecl{Mathoverflow148467.tripod\_laplacian\_dim\_three\_exceeds} & \texttt{\#L5425} \\
+Theorem 1.9(2) ($\Omega(\sqrt{n})$ Laplacian blowup) & \leandecl{Mathoverflow148467.tripod\_laplacian\_sqrt\_blowup} & \texttt{\#L6508} \\
+Heawood graph cone $X_{\mathrm{Hea}}$ & \leandecl{Mathoverflow148467.HeawoodCone} & \texttt{\#L6567} \\
+Theorem 1.10 ($X_{\mathrm{Hea}}$ is $\mathrm{CAT}(0)$) & \leandecl{Mathoverflow148467.heawoodCone\_isCAT0} & \texttt{\#L8186} \\
+Theorem 1.10 ($P_+(f) = (9/8)\, V(f)$ for $n \ge 3$) & \leandecl{Mathoverflow148467.heawoodCone\_posHalf\_exceeds} & \texttt{\#L8414} \\
+Theorem 1.10 ($X_{\mathrm{Hea}}$ has no Hilbert log) & \leandecl{Mathoverflow148467.heawoodCone\_not\_hasHilbertLog} & \texttt{\#L8687} \\
+Theorem 1.2 (combined negative resolution) & \leandecl{Mathoverflow148467.mathoverflow\_148467} & \texttt{\#L8699} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{thebibliography}{EMN19}
+\raggedright
+
+\bibitem{Bac14}
+M. Bacak, \emph{Convex Analysis and Optimization in Hadamard Spaces}, De Gruyter Series in Nonlinear Analysis and Applications, vol. 22, De Gruyter, Berlin, 2014, doi:\nolinkurl{10.1515/9783110361629}.
+
+\bibitem{Ber86}
+V. N. Berestovskii, \emph{Spaces with bounded curvature and distance geometry}, Siberian Math. J. \textbf{27} (1986), no. 1, 8--19, doi:\nolinkurl{10.1007/BF00969337}.
+
+\bibitem{BN08}
+I. D. Berg and I. G. Nikolaev, \emph{Quasilinearization and curvature of Aleksandrov spaces}, Geom. Dedicata \textbf{133} (2008), no. 1, 195--218, doi:\nolinkurl{10.1007/s10711-008-9243-3}.
+
+\bibitem{BH99}
+M. R. Bridson and A. Haefliger, \emph{Metric Spaces of Non-Positive Curvature}, Grundlehren der mathematischen Wissenschaften, vol. 319, Springer, Berlin, 1999, doi:\nolinkurl{10.1007/978-3-662-12494-9}.
+
+\bibitem{BT72}
+F. Bruhat and J. Tits, \emph{Groupes reductifs sur un corps local: I. Donnees radicielles valuees}, Publ. Math. Inst. Hautes Etudes Sci. \textbf{41} (1972), 5--251, doi:\nolinkurl{10.1007/BF02715544}.
+
+\bibitem{Enf70}
+P. Enflo, \emph{On a problem of Smirnov}, Ark. Mat. \textbf{8} (1970), no. 2, 107--109, doi:\nolinkurl{10.1007/BF02589550}.
+
+\bibitem{EMN19}
+A. Eskenazis, M. Mendel, and A. Naor, \emph{Nonpositive curvature is not coarsely universal}, Invent. Math. \textbf{217} (2019), no. 3, 833--886, doi:\nolinkurl{10.1007/s00222-019-00878-1}.
+
+\bibitem{JvN35}
+P. Jordan and J. von Neumann, \emph{On inner products in linear, metric spaces}, Ann. of Math. (2) \textbf{36} (1935), no. 3, 719--723, doi:\nolinkurl{10.2307/1968653}.
+
+\bibitem{Men13}
+Manor Mendel, \emph{Fourier analysis for the discrete cube in CAT(0) spaces}, MathOverflow question 148467, asked 2013-11-10 10:29:37Z, edited 2013-11-30 23:42:59Z, \url{https://mathoverflow.net/questions/148467}.
+
+\bibitem{MN13}
+M. Mendel and A. Naor, \emph{Spectral calculus and Lipschitz extension for barycentric metric spaces}, Anal. Geom. Metr. Spaces \textbf{1} (2013), 163--199, doi:\nolinkurl{10.2478/agms-2013-0003}.
+
+\bibitem{MN14}
+M. Mendel and A. Naor, \emph{Nonlinear spectral calculus and super-expanders}, Publ. Math. Inst. Hautes Etudes Sci. \textbf{119} (2014), 1--95, doi:\nolinkurl{10.1007/s10240-013-0053-2}.
+
+\bibitem{ODo14}
+R. O'Donnell, \emph{Analysis of Boolean Functions}, Cambridge Univ. Press, Cambridge, 2014, doi:\nolinkurl{10.1017/CBO9781139814782}.
+
+\bibitem{Stu03}
+K.-T. Sturm, \emph{Probability measures on metric spaces of nonpositive curvature}, in \emph{Heat Kernels and Analysis on Manifolds, Graphs, and Metric Spaces (Paris, 2002)}, Contemp. Math., vol. 338, Amer. Math. Soc., Providence, RI, 2003, pp. 357--390, doi:\nolinkurl{10.1090/conm/338/06080}.
+\end{thebibliography}
+
+\end{document}

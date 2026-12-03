@@ -1,0 +1,308 @@
+version: "v0.4"
+
+project:
+  name: "mathoverflow-148467"
+  description: >-
+    Lean 4 / Mathlib formalization of the companion paper
+    paper/mathoverflow_148467.tex resolving MathOverflow question 148467 (Manor
+    Mendel, November 10, 2013) in the negative and developing the positive and
+    negative theory of half-cube barycenter Walsh-Fourier and discrete-Laplacian
+    inequalities for maps f : {-1, 1}^n -> X into nonempty complete CAT(0)
+    metric spaces. Refutes the universal weak Parseval lower bound and both
+    universal dimension-free Laplacian comparisons via total spectral collapse
+    on T_4 (n >= 2), injective collapse with matching set-image barycenters on
+    T_{2^n} (n >= 2) and T_3 (n >= 6, F_8^2 spread), the sharp n = 4 collapse
+    threshold on T_3, and the sharp n = 3 threshold and (1/384)*sqrt(n) blowup
+    of E_Four(f)/E_Delta(f) on T_3; complements these with the n = 2 Jordan-von
+    Neumann converse, universal n in {1, 2} sharp bounds, constant-1 random
+    half-set Bessel, harmonic rigidity and Enflo-Laplacian Poincare, constant-1
+    Bessel on Hilbertian-log spaces including all H^m, universal (5/2) V(f)
+    Bessel on complete R-trees and l_2-products, and P_+(f) = (9/8) V(f) > V(f)
+    on the complete CAT(0) cone over the Heawood graph.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.MG", "math.DG", "math.FA", "math.CA"]
+  msc2020: ["53C23", "42C10", "51F99", "46T99", "05C12"]
+
+sources:
+  - title: "Walsh-Fourier and Discrete-Laplacian Inequalities on the Discrete Cube in CAT(0) Spaces"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_148467.tex"
+    relationship: "other"
+    note: "Negative resolution of all three universal CAT(0) hypercube Parseval and Laplacian-equivalence inequalities of MathOverflow 148467, sharp n = 4 collapse and n = 3 / Omega(sqrt(n)) Laplacian blowup thresholds on T_3, injective F_8^2 spread collapse, positive Bessel theorems for random half-sets, Hilbertian-log spaces (including H^m), and complete R-trees, and the (9/8) V(f) one-sided separation on the CAT(0) Heawood cone, formalized in Lean 4 with companion AMS paper (paper/mathoverflow_148467.tex, paper/mathoverflow_148467.pdf)."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Fourier analysis for the discrete cube in CAT(0) spaces?"
+    authors:
+      - "Manor Mendel"
+    id: "https://mathoverflow.net/questions/148467"
+    type: "other"
+    location: "MathOverflow question 148467, https://mathoverflow.net/questions/148467 (November 10, 2013; edited November 30, 2013)"
+    relationship: "background"
+    note: "Defines squared Walsh coefficients (1/4) d_X(b(f(A_+)), b(f(A_-)))^2 via parity half-cube barycenters in CAT(0) spaces and asks whether weak Parseval equivalence and dimension-free discrete-Laplacian Parseval equivalence hold."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Spectral calculus and Lipschitz extension for barycentric metric spaces"
+    authors:
+      - "M. Mendel"
+      - "A. Naor"
+    id: "https://doi.org/10.2478/agms-2013-0003"
+    type: "paper"
+    location: "Anal. Geom. Metr. Spaces 1 (2013), 163-199"
+    relationship: "background"
+    note: "Background reference on nonlinear spectral calculus for barycentric and CAT(0) metric spaces."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Probability measures on metric spaces of nonpositive curvature"
+    authors:
+      - "K.-T. Sturm"
+    id: "https://doi.org/10.1090/conm/338/06080"
+    type: "paper"
+    location: "Contemp. Math., vol. 338, Amer. Math. Soc., Providence, RI, 2003, pp. 357-390"
+    relationship: "background"
+    note: "Background reference on Frechet barycenters, variance inequalities, and Wasserstein contraction on Hadamard spaces."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete proofs of all 32 exported theorems (23 main theorems and 9 metric,
+    nonemptiness, and completeness theorems) in namespace Mathoverflow148467
+    covering the Hilbert baseline, Jordan-von Neumann n = 2 converse, sharp
+    universal n in {1, 2} CAT(0) bounds, leave-one-out variance monotonicity
+    and constant-1 random half-set Bessel, harmonic rigidity, Enflo-Laplacian
+    Poincare, level-1 Bessel, Hilbertian-log and real hyperbolic H^m constant-1
+    Bessel, complete R-tree (5/2) Bessel and l_2-product stability, star-tree
+    collapse on T_4, injective collapse on T_{2^n} and T_3, the sharp n = 4
+    collapse and n = 3 / (1/384)*sqrt(n) Laplacian blowup thresholds on T_3, the
+    CAT(0) Heawood cone and (9/8) V(f) one-sided violation, and the combined
+    negative resolution mathoverflow_148467.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: >-
+        Gemini multi-agent system performing proof construction, Lean 4
+        formalization against Mathlib, kernel and axiom verification,
+        comparator checking, and AMS paper preparation.
+      scope: >-
+        Star-tree and Desarguesian-spread spectral collapse, codimension-2
+        folded Rademacher walk Laplacian blowup, random half-set, Hilbertian-log
+        (H^m), and complete R-tree Bessel theorems, Berestovskii Heawood-cone
+        separation, Lean 4 formalization in Mathoverflow148467.lean, and
+        companion exposition paper/mathoverflow_148467.tex.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: >-
+    Verified statement fidelity against MathOverflow question 148467 (Manor
+    Mendel, November 10, 2013), checked zero-sorry and standard-axiom-only
+    compilation under mathlibStandardSet linters, verified Challenge.lean
+    against Solution.lean with comparator across all 32 exported theorems,
+    independently verified the star-tree, Desarguesian-spread, folded-walk, and
+    Heawood-cone invariants and numerical table, and checked alignment with
+    paper/mathoverflow_148467.tex.
+
+dependencies:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  mathlib: "v4.35.0-rc2"
+
+entrypoints:
+  - path: "Mathoverflow148467.lean"
+    description: >-
+      Self-contained formalization of the negative resolution of MathOverflow
+      148467 and the positive and negative theory of Walsh-Fourier and
+      discrete-Laplacian inequalities on the discrete cube in CAT(0) spaces.
+  - path: "Challenge.lean"
+    description: >-
+      Challenge interface containing all 32 tactic-free public definitions and
+      abbreviations, all 12 tactic-free typeclass instances, and all 32 exported
+      theorem statements for comparator verification.
+  - path: "Solution.lean"
+    description: >-
+      Solution module importing Mathoverflow148467 for kernel-level
+      verification against Challenge.lean via comparator.
+
+alignment:
+  definitions: "matched"
+  statements:
+    - source: "Theorem 1.3(1) and Section 3 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.hilbert_parseval_and_laplacian"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Exact Walsh-Fourier Parseval identity P(f) = V(f) and discrete-Laplacian identity E_Four(f) = (1/4) E_Delta(f) in every real inner product space."
+    - source: "Theorem 1.3(2) and Section 3 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.normed_bessel_dim_two_iff_inner"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Jordan-von Neumann characterization: a real normed space satisfies the n = 2 affine Walsh-Bessel inequality iff its norm obeys the parallelogram law."
+    - source: "Theorem 1.3(3) and Section 3 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.cat0_dim_one_identities"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Exact n = 1 Walsh and Laplacian identities in every nonempty complete CAT(0) space."
+    - source: "Theorem 1.3(3) and Section 3 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.cat0_dim_two_sharp_bessel"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Universal sharp n = 2 inequalities P(f) <= H(f) <= V(f), P_+(f) <= V(f), and E_Four(f) <= (1/4) E_Delta(f) in every nonempty complete CAT(0) space."
+    - source: "Theorem 1.4(1) and Section 4.1 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.leaveOneOut_variance_ge"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Sharp leave-one-out empirical Frechet variance lower bound with factor m*(m - 2)/(m - 1)^2 in complete CAT(0) spaces."
+    - source: "Theorem 1.4(2) and Section 4.1 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.cat0_random_halfSet_bessel"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Dimension-free constant-1 random balanced-half-set Bessel inequalities across all nonempty complete CAT(0) spaces."
+    - source: "Theorem 1.5(1) and Section 4.2 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.cat0_harmonic_iff_const"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Harmonic rigidity: E_Delta(f) = 0 iff f is constant for cube maps into complete CAT(0) spaces."
+    - source: "Theorem 1.5(2) and Section 4.2 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.cat0_laplacian_poincare"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Enflo-Laplacian Poincare inequality V(f) <= (1/4) Dir(f) <= E_Delta(f) and two-sided Dirichlet comparison."
+    - source: "Theorem 1.5(3) and Section 4.2 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.cat0_levelOne_bessel"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Universal level-1 Walsh-Bessel inequality bounded by (1/4) Dir(f) and E_Delta(f) in complete CAT(0) spaces."
+    - source: "Theorem 1.6(1) and Section 5.1 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.hilbertLog_bessel"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Constant-1 Walsh-Bessel inequalities P(f) <= H(f) <= V(f), P_+(f) <= V(f), and E_Four(f) <= n^2 E_Delta(f) on CAT(0) spaces with Hilbertian logarithmic charts."
+    - source: "Section 5.2 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.hyperbolicSpace_metric_axioms"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Metric-space axioms (identity, symmetry, triangle inequality, definiteness) for the Lorentzian hyperboloid distance on HyperbolicSpace m."
+    - source: "Section 5.2 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.hyperbolicSpace_nonempty"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Nonemptiness of the real hyperbolic space model HyperbolicSpace m for every dimension m >= 0."
+    - source: "Section 5.2 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.hyperbolicSpace_completeSpace"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Metric completeness of HyperbolicSpace m for every dimension m >= 0."
+    - source: "Theorem 1.6(2) and Section 5.2 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.hyperbolicSpace_bessel"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Global CAT(0) structure, Hilbertian logarithmic charts via Rauch comparison, and constant-1 Walsh-Bessel inequalities on all real hyperbolic spaces H^m."
+    - source: "Theorem 1.7(1) and Section 6.1 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.rtree_bessel"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Dimension- and branching-independent bounds P(f) <= (5/2) V(f), H(f) <= (3 + 2*sqrt(2)) V(f), and E_Four(f) <= (5/2) n^2 E_Delta(f) on all complete R-trees."
+    - source: "Section 6.2 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.l2Prod_metric_axioms"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Metric-space axioms for the Euclidean l_2-product distance on L2Prod X Y."
+    - source: "Section 6.2 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.l2Prod_completeSpace"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Metric completeness of L2Prod X Y for complete metric spaces X and Y."
+    - source: "Theorem 1.7(2) and Section 6.2 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.l2Prod_cat0_and_bessel"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Preservation of global CAT(0) comparison and Walsh-Bessel constants under metric l_2-products."
+    - source: "Lemma 7.1 and Section 7.1 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.starTree_metric_axioms"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Metric-space axioms for the star-tree distance on StarTree I."
+    - source: "Lemma 7.1 and Section 7.1 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.starTree_completeSpace"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Metric completeness of StarTree I for every ray-index type I."
+    - source: "Lemma 7.1 and Section 7.1 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.starTree_isRTree"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Every metric star-tree StarTree I is an R-tree and hence a CAT(0) space."
+    - source: "Theorem 1.8(1) and Section 7.2 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.starTree_four_spectral_collapse"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Complete Walsh-Fourier collapse P(f) = E_Four(f) = 0 with V(f) = 1 and E_Delta(f) = (2n - 2)^2 on the four-ray star-tree T_4 for all n >= 2."
+    - source: "Theorem 1.8(2) and Section 7.3 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.injective_spectral_collapse"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Injective spectral collapse with matching set-image and empirical barycenters on T_{2^n} (n >= 2) and on the fixed tripod T_3 (n >= 6) via an F_8^2 Desarguesian spread."
+    - source: "Theorem 1.8(3) and Section 7.4 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.tripod_spectral_collapse_threshold"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Exact dimensional threshold on the fixed tripod T_3: spectral nondegeneracy for 1 <= n <= 3 and total spectral collapse for all n >= 4 via an F_4^2 spread."
+    - source: "Theorem 1.9(1) and Section 8.1 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.tripod_laplacian_dim_three_exceeds"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Three-dimensional tripod map with V(f) = P(f) = 3/2, E_Delta(f) = 21, and E_Four(f) = 49/8 = (7/24) E_Delta(f) > (1/4) E_Delta(f)."
+    - source: "Theorem 1.9(2) and Section 8.2 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.tripod_laplacian_sqrt_blowup"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Codimension-2 folded Rademacher walk family on T_3 achieving E_Four(f) > (1/4) E_Delta(f) and E_Four(f) >= (1/384)*sqrt(n)*E_Delta(f) for all n >= 3."
+    - source: "Theorem 1.10 and Section 9.1 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.heawoodCone_metric_axioms"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Metric-space axioms for the Berestovskii Euclidean cone distance on HeawoodCone."
+    - source: "Theorem 1.10 and Section 9.1 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.heawoodCone_completeSpace"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Metric completeness of the Heawood graph cone HeawoodCone."
+    - source: "Theorem 1.10 and Section 9.1 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.heawoodCone_isCAT0"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Global CAT(0) comparison on the complete Euclidean cone over the 14-vertex, 21-edge girth-6 Heawood graph with edge length pi/3."
+    - source: "Theorem 1.10 and Section 9.2 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.heawoodCone_posHalf_exceeds"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Cube maps into HeawoodCone for all n >= 3 with V(f) = 7/8 and one-sided energy P_+(f) = 63/64 = (9/8) V(f) > V(f)."
+    - source: "Theorem 1.10 and Section 9.2 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.heawoodCone_not_hasHilbertLog"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Nonexistence of Hilbertian logarithmic charts on the complete CAT(0) cone HeawoodCone."
+    - source: "Theorem 1.2 and Section 10 (paper/mathoverflow_148467.tex)"
+      lean: "Mathoverflow148467.mathoverflow_148467"
+      module: "Mathoverflow148467"
+      status: "proved"
+      note: "Combined negative resolution of MathOverflow 148467 refuting the universal CAT(0) weak Parseval lower bound and both dimension-free discrete-Laplacian Walsh-Fourier inequalities."
